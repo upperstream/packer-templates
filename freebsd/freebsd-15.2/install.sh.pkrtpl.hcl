@@ -60,4 +60,17 @@ sed \
   -e 's/^#UseDNS yes/UseDNS no/' /tmp/sshd_config > /etc/ssh/sshd_config
 rm /tmp/sshd_config
 
+# Scripted bsdinstall copies the EFI loader but may not register it.
+# An active new entry is prepended to BootOrder, ahead of the CD-ROM.
+if [ -e /dev/efi ]; then
+	esp_device=$(awk '$2 == "/boot/efi" { print $1; exit }' /etc/fstab)
+	if [ -z "$esp_device" ] || [ ! -f /boot/efi/efi/freebsd/loader.efi ]; then
+		echo "Cannot find the installed EFI system partition or loader" >&2
+		exit 1
+	fi
+	# Inside bsdinstall's chroot, statfs still reports /mnt/boot/efi.
+	# Use GEOM-device:/ESP-relative-path to avoid incorrect path trimming.
+	efibootmgr -a -c -L FreeBSD -l "$${esp_device}:/efi/freebsd/loader.efi"
+	efibootmgr -v
+fi
 reboot

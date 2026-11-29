@@ -24,6 +24,23 @@ Package pins must match the configured branch and architecture.
 * [Parallels][] Desktop 19+
 * [UTM][] v4.0+ (macOS only)
 
+For native QEMU aarch64 builds on an Apple Silicon Mac, install QEMU
+with Homebrew:
+
+    brew install qemu
+
+To use the resulting box with Vagrant's QEMU provider on macOS, install
+the [`vagrant-qemu`](https://github.com/ppggff/vagrant-qemu) plugin:
+
+    vagrant plugin install vagrant-qemu
+
+The aarch64 variable file expects `qemu-system-aarch64` on `PATH` and
+the firmware files `edk2-aarch64-code.fd` and `edk2-arm-vars.fd` in
+`/opt/homebrew/share/qemu`.  Override `qemu_efi_firmware_code` and
+`qemu_efi_firmware_vars` if your installation uses different paths.
+The libvirt daemon is only needed for Vagrant's libvirt provider on
+Linux, not for native QEMU builds or Vagrant's QEMU provider on macOS.
+
 [ESXi]: http://www.vmware.com/products/vsphere-hypervisor
   "Free VMware vSphere Hypervisor, Free Virtualization (ESXi)"
 [Hyper-V]:
@@ -154,7 +171,83 @@ the following command:
 In the `output` directory you will also find a VM image that can be
 directly imported to QEMU.
 
-QEMU build intends to create amd64 box.
+QEMU builds support amd64 guests on amd64 Linux hosts and aarch64
+guests on Apple Silicon Macs.  The QEMU CPU model is `host`, so these
+configurations require hardware virtualisation rather than
+cross-architecture software emulation.
+
+On an Apple Silicon Mac, use the aarch64 variable file:
+
+    packer build -only=qemu.default \
+      -var-file=vars-freebsd-15.2-aarch64.pkrvars.hcl \
+      freebsd-15.2-minimal.pkr.hcl
+
+This selects HVF acceleration, the `virt` machine, UEFI firmware,
+the `ramfb` graphics device, VirtIO SCSI CD-ROM devices, and USB
+keyboard and tablet input.  The explicit `cocoa` display selected by
+the variable file takes precedence over `qemu_use_default_display`
+unless `headless=true`.
+
+The same settings apply to the dwm and Xfce variants, which use the
+`scfb` X.Org driver on aarch64 instead of the amd64 VESA driver.  The
+RAM framebuffer retains FreeBSD's EFI framebuffer and its memory-mapping
+support.  Unlike the Alpine templates, these templates do not select
+`virtio-gpu-pci`: FreeBSD's built-in VirtIO GPU driver cannot provide
+the framebuffer mapping required by `scfb`.
+
+FreeBSD's installer installs the EFI fallback loader, so no additional
+GRUB installation commands are needed.  Before rebooting, the shared
+installation script reads the EFI system partition device from
+`/etc/fstab` and registers its `/efi/freebsd/loader.efi` as an active
+`FreeBSD` firmware entry.  It uses FreeBSD's explicit
+`device:/path` syntax to avoid mount-path translation errors inside
+the installer's chroot.  This places the installed disk first in
+UEFI's `BootOrder`, ahead of the attached installation CD-ROM, and
+prints the verbose firmware entries for diagnosis.
+The registration is skipped when `/dev/efi` is absent, leaving BIOS
+builds unchanged.  A missing partition, missing loader or registration
+failure stops the script before rebooting.
+
+The resulting box is
+`FreeBSD-15.2-BETA-minimal-v3.20261120-aarch64-libvirt.box`.
+The VM image is also available in
+`output/FreeBSD-15.2-BETA-minimal-v3.20261120-aarch64-qemu`.
+The box uses the libvirt format, which Vagrant's QEMU provider accepts
+directly on Apple Silicon Macs.  No box conversion is required.  Add
+the box to Vagrant with:
+
+    vagrant box add \
+      FreeBSD-15.2-BETA-minimal-v3.20261120-aarch64-libvirt.box \
+      --name FreeBSD-15.2-BETA-minimal-v3.20261120-aarch64 \
+      --provider libvirt
+
+In a separate directory for your Vagrant project, initialise and start
+the guest with the QEMU provider:
+
+    vagrant init FreeBSD-15.2-BETA-minimal-v3.20261120-aarch64
+    vagrant up --provider qemu
+
+The `libvirt` provider name in `vagrant box add` identifies the box
+format; `qemu` in `vagrant up` selects the provider that runs the VM.
+
+Vagrant's QEMU provider starts headless by default.  For a local desktop,
+add this provider block inside your project's `Vagrant.configure`
+block before starting the VM:
+
+    config.vm.provider "qemu" do |qe|
+      qe.no_daemonize = true
+      qe.other_default = %w(-parallel none -monitor none -vga none)
+      qe.extra_qemu_args = [
+        "-device", "ramfb",
+        "-device", "qemu-xhci",
+        "-device", "usb-kbd",
+        "-device", "usb-tablet",
+        "-display", "cocoa"
+      ]
+    end
+
+Keep `ramfb` for desktop guests when changing runtime QEMU options;
+using `virtio-gpu-pci` reintroduces the `scfb` mapping limitation.
 
 ### Hyper-V
 
@@ -315,15 +408,33 @@ or `-var-file` command line options to `packer`:
   `vtnet0`.
 * `parallels_partition` - Disk name for Parallels box.  Defaults to
   `ada0`.
-* `qemu_accelerator` - Accelerator for QEMU.  Defaults to `kvm`.
-* `qemu_binary` - QEMU binary name.  Defaults to `qemu-system-x86_64`.
+* `qemuargs` - Additional QEMU argument groups.  Defaults to `[]`.
+* `qemu_accelerator` - Accelerator for QEMU.  Defaults to `kvm`; the
+  aarch64 variable file selects `hvf` for Apple Silicon Macs.
+* `qemu_binary` - QEMU binary name.  Defaults to `qemu-system-x86_64`;
+  the aarch64 variable file selects `qemu-system-aarch64`.
+* `qemu_cdrom_interface` - CD-ROM interface.  Defaults to `null`,
+  using the plugin default.  The aarch64 file selects `virtio-scsi`.
 * `qemu_display` - Value for `-display` option for QEMU.  Defaults to
-  an empty string.
-* `qemu_machine_type` - Machine type for QEMU.  Defaults to `pc`.
+  an empty string; the aarch64 file selects `cocoa`.  An explicit
+  display takes precedence over `qemu_use_default_display` unless
+  `headless=true`.
+* `qemu_efi_boot` - Enable UEFI boot.  Defaults to `false`; the
+  aarch64 variable file sets this to `true`.
+* `qemu_efi_firmware_code` - UEFI firmware code path.  Defaults to
+  `null`; the aarch64 file selects
+  `/opt/homebrew/share/qemu/edk2-aarch64-code.fd`.
+* `qemu_efi_firmware_vars` - UEFI variable-store template path.
+  Defaults to `null`; the aarch64 file selects
+  `/opt/homebrew/share/qemu/edk2-arm-vars.fd`.
+* `qemu_machine_type` - Machine type for QEMU.  Defaults to `pc`; the
+  aarch64 variable file selects `virt`.
 * `qemu_netif` - Network interface for QEMU box.  Defaults to `vtnet0`.
 * `qemu_partition` - Disk name for QEMU box.  Defaults to `vtbd0`.
-* `qemu_use_default_display` - Do not pass `-display` option to QEMU if
-  `true`.  Defaults to `true`.
+* `qemu_use_default_display` - Use QEMU's default display when no
+  explicit display is configured.  Defaults to `true`; setting this
+  to `false` selects the plugin's GTK fallback.  This does not suppress
+  the aarch64 file's explicit `cocoa` display.
 * `root_password` - Password for `root` user.  Defaults to `vagrant`.
 * `ssh_timeout` - SSH timeout to connect this box being created.
   Defaults to `60m`.

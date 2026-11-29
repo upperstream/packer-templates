@@ -14,6 +14,18 @@
       VMware display driver for the configured screen, retaining default
       display and mouse drivers when package overrides are unset or
       empty. (#322)
+      Add QEMU support for Apple Silicon Macs to all three variants,
+      with configurable UEFI firmware and devices, HVF acceleration, USB
+      input and a RAM framebuffer with the `scfb` display driver for
+      aarch64 desktops.  Document macOS prerequisites, build commands
+      and use of libvirt-format boxes with Vagrant's QEMU provider.
+      Register an active UEFI entry for the installed disk before the
+      first reboot, placing it ahead of the installation CD-ROM in
+      `BootOrder`.  Use an explicit EFI partition device and partition-
+      relative loader path to avoid incorrect path translation inside
+      the installer's chroot.  Check for the partition and loader, and
+      print verbose firmware entries.  Leave BIOS installations
+      unchanged.
   * [Tiny Core Linux](tinycorelinux/README.md): Add templates for [Tiny
     Core Linux v17.1](tinycorelinux/tinycorelinux-17/README.md) (#325).
 * Changed
