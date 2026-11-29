@@ -7,13 +7,9 @@
     * Add templates for [FreeBSD 14.5-RELEASE](freebsd/freebsd-14.5/README.md),
       with box version `14.5.20260908` and package pins from the
       `release_5` repository (#311), including UTM support. (#311)
-    * Add templates for [FreeBSD 15.2-BETA3](freebsd/freebsd-15.2/README.md)
-      with box version `3.20261120`, amd64 and aarch64 media, minimal,
-      dwm and Xfce variants.  Use the available quarterly package
-      repository while `release_2` is not published.  Use the selected
-      VMware display driver for the configured screen, retaining default
-      display and mouse drivers when package overrides are unset or
-      empty. (#322)
+    * Add templates for [FreeBSD 15.2-RC1](freebsd/freebsd-15.2/README.md)
+      with box version `1.20261127`.  Use the `release_2` ports and
+      `kmods_latest_2` kernel module repositories. (#322)
       Add QEMU support for Apple Silicon Macs to all three variants,
       with configurable UEFI firmware and devices, HVF acceleration, USB
       input and a RAM framebuffer with the `scfb` display driver for

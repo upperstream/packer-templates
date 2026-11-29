@@ -1,16 +1,18 @@
-# Packer templates for FreeBSD 15.2-BETA3
+# Packer templates for FreeBSD 15.2-RC1
 
-Templates to create Vagrant boxes for FreeBSD 15.2-BETA3 on ZFS root
+Templates to create Vagrant boxes for FreeBSD 15.2-RC1 on ZFS root
 file system.  (amd64 and arm64)
 
 These are pre-release templates for testing, not production use.  The
-default box version is `3.20261120`, based on the BETA3 build date of
-20 November 2026.  VM and box names use `FreeBSD-15.2-BETA` so the base
-name remains stable across beta revisions.
+default box version is `1.20261127`, based on the RC1 build date of
+27 November 2026.  VM and box names use `FreeBSD-15.2-RC` so the base
+name remains stable across release candidate revisions.
 
-The installer uses the `quarterly` ports and `kmods_quarterly` kernel
-module repositories.  The `release_2` repository is not yet published.
+The installer uses the `release_2` ports and `kmods_latest_2` kernel
+module repositories for FreeBSD 15.2.
 Package pins must match the configured branch and architecture.
+The aarch64 variable file selects `ca_root_nss` version `3.134`, while
+amd64 uses `3.132`, matching their respective `release_2` catalogues.
 
 ## Prerequisites
 
@@ -86,16 +88,16 @@ From the terminal, invoke the following command for VirtualBox provider:
 	packer build -only=virtualbox-iso.default freebsd-15.2-minimal.pkr.hcl
 
 You will find a vagrant box file named
-`FreeBSD-15.2-BETA-minimal-v3.20261120-amd64-virtualbox.box` in
+`FreeBSD-15.2-RC-minimal-v1.20261127-amd64-virtualbox.box` in
 the same directory after the command has succeeded.
 
 Then you can add the box named
-`FreeBSD-15.2-BETA-minimal-v3.20261120-amd64` to your box list by
+`FreeBSD-15.2-RC-minimal-v1.20261127-amd64` to your box list by
 the following command:
 
 	vagrant box add \
-		FreeBSD-15.2-BETA-minimal-v3.20261120-amd64-virtualbox.box \
-		--name FreeBSD-15.2-BETA-minimal-v3.20261120-amd64 \
+		FreeBSD-15.2-RC-minimal-v1.20261127-amd64-virtualbox.box \
+		--name FreeBSD-15.2-RC-minimal-v1.20261127-amd64 \
 		--provider virtualbox
 
 VirtualBox build intends to create amd64 box.
@@ -109,15 +111,15 @@ From the terminal, invoke the following command for VMware provider:
 	packer build -only=vmware-iso.default freebsd-15.2-minimal.pkr.hcl
 
 You will find a vagrant box file named
-`FreeBSD-15.2-BETA-minimal-v3.20261120-amd64-vmware.box` in the
+`FreeBSD-15.2-RC-minimal-v1.20261127-amd64-vmware.box` in the
 same directory after the command has succeeded.
 
 Then you can add the box named
-`FreeBSD-15.2-BETA-minimal-v3.20261120-amd64` to your box list by
+`FreeBSD-15.2-RC-minimal-v1.20261127-amd64` to your box list by
 the following command:
 
-	vagrant box add FreeBSD-15.2-BETA-minimal-v3.20261120-amd64-vmware.box \
-		--name FreeBSD-15.2-BETA-minimal-v3.20261120-amd64 \
+	vagrant box add FreeBSD-15.2-RC-minimal-v1.20261127-amd64-vmware.box \
+		--name FreeBSD-15.2-RC-minimal-v1.20261127-amd64 \
 		--provider vmware_desktop
 
 VMware build intends to create amd64 and aarch64 boxes.
@@ -157,15 +159,15 @@ From the terminal, invoke the following command for Libvirt provider:
 	packer build -only=qemu.default freebsd-15.2-minimal.pkr.hcl
 
 You will find a vagrant box file named
-`FreeBSD-15.2-BETA-minimal-v3.20261120-amd64-libvirt.box` in the
+`FreeBSD-15.2-RC-minimal-v1.20261127-amd64-libvirt.box` in the
 same directory after the command has succeeded.
 
 Then you can add the box named
-`FreeBSD-15.2-BETA-minimal-v3.20261120-amd64` to your box list by
+`FreeBSD-15.2-RC-minimal-v1.20261127-amd64` to your box list by
 the following command:
 
-	vagrant box add FreeBSD-15.2-BETA-minimal-v3.20261120-amd64-libvirt.box \
-		--name FreeBSD-15.2-BETA-minimal-v3.20261120-amd64 \
+	vagrant box add FreeBSD-15.2-RC-minimal-v1.20261127-amd64-libvirt.box \
+		--name FreeBSD-15.2-RC-minimal-v1.20261127-amd64 \
 		--provider libvirt
 
 In the `output` directory you will also find a VM image that can be
@@ -209,22 +211,22 @@ builds unchanged.  A missing partition, missing loader or registration
 failure stops the script before rebooting.
 
 The resulting box is
-`FreeBSD-15.2-BETA-minimal-v3.20261120-aarch64-libvirt.box`.
+`FreeBSD-15.2-RC-minimal-v1.20261127-aarch64-libvirt.box`.
 The VM image is also available in
-`output/FreeBSD-15.2-BETA-minimal-v3.20261120-aarch64-qemu`.
+`output/FreeBSD-15.2-RC-minimal-v1.20261127-aarch64-qemu`.
 The box uses the libvirt format, which Vagrant's QEMU provider accepts
 directly on Apple Silicon Macs.  No box conversion is required.  Add
 the box to Vagrant with:
 
     vagrant box add \
-      FreeBSD-15.2-BETA-minimal-v3.20261120-aarch64-libvirt.box \
-      --name FreeBSD-15.2-BETA-minimal-v3.20261120-aarch64 \
+      FreeBSD-15.2-RC-minimal-v1.20261127-aarch64-libvirt.box \
+      --name FreeBSD-15.2-RC-minimal-v1.20261127-aarch64 \
       --provider libvirt
 
 In a separate directory for your Vagrant project, initialise and start
 the guest with the QEMU provider:
 
-    vagrant init FreeBSD-15.2-BETA-minimal-v3.20261120-aarch64
+    vagrant init FreeBSD-15.2-RC-minimal-v1.20261127-aarch64
     vagrant up --provider qemu
 
 The `libvirt` provider name in `vagrant box add` identifies the box
@@ -256,15 +258,15 @@ From the terminal, invoke the following command for Hyper-V provider:
 	packer build -only=hyperv-iso.default freebsd-15.2-minimal.pkr.hcl
 
 You will find a vagrant box file named
-`FreeBSD-15.2-BETA-minimal-v3.20261120-amd64-hyperv.box` in
+`FreeBSD-15.2-RC-minimal-v1.20261127-amd64-hyperv.box` in
 the same directory after the command has succeeded.
 
 Then you can add the box named
-`FreeBSD-15.2-BETA-minimal-v3.20261120-amd64` to your box list by
+`FreeBSD-15.2-RC-minimal-v1.20261127-amd64` to your box list by
 the following command:
 
-	vagrant box add FreeBSD-15.2-BETA-minimal-v3.20261120-amd64-hyperv.box \
-		--name FreeBSD-15.2-BETA-minimal-v3.20261120-amd64 \
+	vagrant box add FreeBSD-15.2-RC-minimal-v1.20261127-amd64-hyperv.box \
+		--name FreeBSD-15.2-RC-minimal-v1.20261127-amd64 \
 		--provider hyperv
 
 Hyper-V build intends to create amd64 box.
@@ -278,16 +280,16 @@ From the terminal, invoke the following command for Parallels provider:
 		freebsd-15.2-minimal.pkr.hcl
 
 You will find a vagrant box file named
-`FreeBSD-15.2-BETA-minimal-v3.20261120-aarch64-parallels.box` in the
+`FreeBSD-15.2-RC-minimal-v1.20261127-aarch64-parallels.box` in the
 same directory after the command has succeeded.
 
 Then you can add the box named
-`FreeBSD-15.2-BETA-minimal-v3.20261120-aarch64` to your box list
+`FreeBSD-15.2-RC-minimal-v1.20261127-aarch64` to your box list
 by the following command:
 
 	vagrant box add \
-		FreeBSD-15.2-BETA-minimal-v3.20261120-aarch64-parallels.box \
-		--name FreeBSD-15.2-BETA-minimal-v3.20261120-aarch64 \
+		FreeBSD-15.2-RC-minimal-v1.20261127-aarch64-parallels.box \
+		--name FreeBSD-15.2-RC-minimal-v1.20261127-aarch64 \
 		--provider parallels
 
 Parallels build intends to create aarch64 box on Apple Silicon Mac
@@ -302,15 +304,15 @@ From the terminal, invoke the following command for UTM provider:
 		freebsd-15.2-minimal.pkr.hcl
 
 You will find a vagrant box file named
-`FreeBSD-15.2-BETA-minimal-v3.20261120-aarch64-utm.box` in the
+`FreeBSD-15.2-RC-minimal-v1.20261127-aarch64-utm.box` in the
 same directory after the command has succeeded.
 
 Then you can add the box named
-`FreeBSD-15.2-BETA-minimal-v3.20261120-aarch64` to your box list
+`FreeBSD-15.2-RC-minimal-v1.20261127-aarch64` to your box list
 by the following command:
 
-	vagrant box add FreeBSD-15.2-BETA-minimal-v3.20261120-aarch64-utm.box \
-		--name FreeBSD-15.2-BETA-minimal-v3.20261120-aarch64 \
+	vagrant box add FreeBSD-15.2-RC-minimal-v1.20261127-aarch64-utm.box \
+		--name FreeBSD-15.2-RC-minimal-v1.20261127-aarch64 \
 		--provider utm
 
 UTM build intends to create aarch64 box on Apple Silicon Mac host.
@@ -353,10 +355,10 @@ use `doas`.
 
 ## Variants
 
-* `freebsd-15.2-minimal.pkr.hcl` - FreeBSD 15.2-BETA3
-* `freebsd-15.2-dwm.pkr.hcl` - FreeBSD 15.2-BETA3 + [X.Org][] +
+* `freebsd-15.2-minimal.pkr.hcl` - FreeBSD 15.2-RC1
+* `freebsd-15.2-dwm.pkr.hcl` - FreeBSD 15.2-RC1 + [X.Org][] +
   [dwm][] + [dmenu][] + [st][]
-* `freebsd-15.2-xfce.pkr.hcl` - FreeBSD 15.2-BETA3 + [Xfce][] +
+* `freebsd-15.2-xfce.pkr.hcl` - FreeBSD 15.2-RC1 + [Xfce][] +
   [SLiM][]
 
 While `freebsd-15.2-*.pkr.hcl` templates generate amd64 boxes by
@@ -381,7 +383,7 @@ The following parameters can be set at build time by supplying `-var`
 or `-var-file` command line options to `packer`:
 
 * `boot_wait` - Override `boot_wait` default setting, which is `10s`.
-* `box_version` - Vagrant box version.  Defaults to `3.20261120`.
+* `box_version` - Vagrant box version.  Defaults to `1.20261127`.
 * `disk_size` - Disk size of the creating VM.  Defaults to `51200`
   which means 50GB.
 * `esxi_hardware_version` - Virtual hardware version of ESXi box.
@@ -450,7 +452,7 @@ or `-var-file` command line options to `packer`:
 * `virtualbox_partition` - Disk name for VirtualBox box.  Defaults to
   `ada0`.
 * `vm_name` - VM name.  This also affects box file name and output
-  directory name. Defaults to `FreeBSD-15.2-BETA`.
+  directory name. Defaults to `FreeBSD-15.2-RC`.
 * `vmware_disk_adapter_type` - Disk adapter type for VMware.  Defaults
   to `scsi`.
 * `vmware_hardware_version` - Hardware version for VMware.  Defaults to
