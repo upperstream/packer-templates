@@ -41,6 +41,9 @@
       all three architectures.  The `box_version` value is now led by `3`,
       which is the major version number of Alpine Linux releases.
     * Add UTM support for Apple Silicon Macs.
+  * [Alpine 3.23](alpine/alpine-3.23/README.md): Add UTM support to all
+    four variants for Apple Silicon Macs, with dual-interface DHCP,
+    NFS provisioning, disk cleanup, and arm64 Vagrant packaging.
   * [Debian 12](debian/debian-12/README.md):
     * Add [UTM][] support to the minimal, Docker, dwm and desktop
       variants for Debian 12.15, with UEFI boot, VirtIO storage, dual-
