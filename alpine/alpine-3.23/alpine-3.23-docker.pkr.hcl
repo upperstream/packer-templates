@@ -40,7 +40,7 @@ variable "boot_wait" {
 
 variable "box_version" {
   type        = string
-  default     = "323.3.20260127"
+  default     = "323.7.20261021"
   description = "Version number of this Vagrant box."
 }
 
@@ -58,13 +58,13 @@ variable "disk_size" {
 
 variable "docker_version" {
   type        = string
-  default     = "29.1.3-r3"
+  default     = "29.5.2-r0"
   description = "Version of the Docker package to install. Varies by architecture."
 }
 
 variable "docker_compose_version" {
   type        = string
-  default     = "2.40.3-r4"
+  default     = "2.40.3-r6"
   description = "Version of the docker-cli-compose package to install. Varies by architecture."
 }
 
@@ -699,7 +699,7 @@ build {
   provisioner "shell" {
     environment_vars = [
       "NFS_UTILS=nfs-utils=2.6.4-r6",
-      "UTIL_LINUX=util-linux=2.41.2-r0"
+      "UTIL_LINUX=util-linux=2.41.6-r1"
     ]
     only = [
       "qemu.default",
@@ -715,7 +715,7 @@ build {
       "OS_VER=v${var.os_ver}",
       "PYTHON_PIP=py3-pip=25.1.1-r1",
       "PY_BCRYPT=py3-bcrypt=5.0.0-r0",
-      "PY_CRYPTOGRAPHY=py3-cryptography=46.0.5-r0",
+      "PY_CRYPTOGRAPHY=py3-cryptography=46.0.7-r0",
       "PY_PYNACL=py3-pynacl=1.6.2-r0",
       "SUDO_CMD=doas",
       "VAGRANT_PASSWORD=${var.vagrant_password}",

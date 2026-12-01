@@ -41,9 +41,15 @@
       all three architectures.  The `box_version` value is now led by `3`,
       which is the major version number of Alpine Linux releases.
     * Add UTM support for Apple Silicon Macs.
-  * [Alpine 3.23](alpine/alpine-3.23/README.md): Add UTM support to all
-    four variants for Apple Silicon Macs, with dual-interface DHCP,
-    NFS provisioning, disk cleanup, and arm64 Vagrant packaging.
+  * [Alpine 3.23](alpine/alpine-3.23/README.md):
+    * Upgrade all four variants to Alpine Linux 3.23.7 (#316), with box
+      version `323.7.20261021` and updated standard and virt ISO
+      references for x86_64, x86, and aarch64.
+    * Refresh the util-linux, Docker, Docker Compose, py3-cryptography,
+      and xrdp package pins against the Alpine v3.23 repositories.
+    * Add UTM support to all four variants for Apple Silicon Macs, with
+      dual-interface DHCP, NFS provisioning, disk cleanup, and arm64
+      Vagrant packaging.
   * [Debian 12](debian/debian-12/README.md):
     * Add [UTM][] support to the minimal, Docker, dwm and desktop
       variants for Debian 12.15, with UEFI boot, VirtIO storage, dual-

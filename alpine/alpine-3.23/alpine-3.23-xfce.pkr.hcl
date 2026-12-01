@@ -40,7 +40,7 @@ variable "boot_wait" {
 
 variable "box_version" {
   type        = string
-  default     = "323.3.20260127"
+  default     = "323.7.20261021"
   description = "Version number of this Vagrant box."
 }
 
@@ -689,7 +689,7 @@ build {
   provisioner "shell" {
     environment_vars = [
       "NFS_UTILS=nfs-utils=2.6.4-r6",
-      "UTIL_LINUX=util-linux=2.41.2-r0"
+      "UTIL_LINUX=util-linux=2.41.6-r1"
     ]
     only = [
       "qemu.default",
@@ -706,7 +706,7 @@ build {
       "VAGRANT_SSH_PUBLIC_KEY=${var.vagrant_ssh_public_key}",
       "VAGRANT_USERNAME=${var.vagrant_username}",
       "XRANDR=xrandr=1.5.3-r0",
-      "XRDP=xrdp=0.10.5-r0"
+      "XRDP=xrdp=0.10.6-r0"
     ]
     scripts = [
       "../provisioners/vagrant_alpine3.15+.sh",

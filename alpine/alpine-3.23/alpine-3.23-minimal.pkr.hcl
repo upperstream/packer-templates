@@ -40,7 +40,7 @@ variable "boot_wait" {
 
 variable "box_version" {
   type        = string
-  default     = "323.3.20260127"
+  default     = "323.7.20261021"
   description = "Version number of this Vagrant box."
 }
 
@@ -687,7 +687,7 @@ build {
   provisioner "shell" {
     environment_vars = [
       "NFS_UTILS=nfs-utils=2.6.4-r6",
-      "UTIL_LINUX=util-linux=2.41.2-r0"
+      "UTIL_LINUX=util-linux=2.41.6-r1"
     ]
     only = [
       "qemu.default",
