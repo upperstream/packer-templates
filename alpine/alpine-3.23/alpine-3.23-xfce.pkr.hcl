@@ -156,6 +156,26 @@ variable "parallels_disk_name" {
   description = "Disk name for Parallels box"
 }
 
+variable "qemuargs" {
+  type    = list(list(string))
+  default = []
+}
+
+variable "qemu_accelerator" {
+  type    = string
+  default = "kvm"
+}
+
+variable "qemu_binary" {
+  type    = string
+  default = "qemu-system-x86_64"
+}
+
+variable "qemu_cdrom_interface" {
+  type    = string
+  default = null
+}
+
 variable "qemu_disk_name" {
   type        = string
   default     = "vda"
@@ -166,6 +186,31 @@ variable "qemu_display" {
   type        = string
   default     = ""
   description = "Display name for QEMU box."
+}
+
+variable "qemu_install_commands" {
+  type    = list(string)
+  default = []
+}
+
+variable "qemu_machine_type" {
+  type    = string
+  default = "pc"
+}
+
+variable "qemu_efi_boot" {
+  type    = bool
+  default = false
+}
+
+variable "qemu_efi_firmware_code" {
+  type    = string
+  default = null
+}
+
+variable "qemu_efi_firmware_vars" {
+  type    = string
+  default = null
 }
 
 variable "qemu_use_default_display" {
@@ -356,10 +401,10 @@ source "hyperv-iso" "default" {
   boot_command = split("\n", format(
     join("\n", local.boot_command), var.hyperv_disk_name, var.hyperv_disk_name, var.hyperv_disk_name
   ))
-  boot_wait        = var.boot_wait
-  cpus             = var.num_cpus
-  disk_size        = var.disk_size
-  headless         = var.headless
+  boot_wait = var.boot_wait
+  cpus      = var.num_cpus
+  disk_size = var.disk_size
+  headless  = var.headless
   http_content = {
     "/answers.txt" = templatefile("${path.root}/answers.txt.pkrtpl.hcl", {
       additional_netif = []
@@ -390,11 +435,11 @@ source "parallels-iso" "default" {
   boot_command = split("\n", format(
     join("\n", local.boot_command), var.parallels_disk_name, var.parallels_disk_name, var.parallels_disk_name
   ))
-  boot_wait            = var.boot_wait
-  cpus                 = var.num_cpus
-  disk_size            = var.disk_size
-  disk_type            = "expand"
-  guest_os_type        = "linux"
+  boot_wait     = var.boot_wait
+  cpus          = var.num_cpus
+  disk_size     = var.disk_size
+  disk_type     = "expand"
+  guest_os_type = "linux"
   http_content = {
     "/answers.txt" = templatefile("${path.root}/answers.txt.pkrtpl.hcl", {
       additional_netif = []
@@ -417,30 +462,38 @@ source "parallels-iso" "default" {
 }
 
 source "qemu" "default" {
-  accelerator = "kvm"
+  accelerator = var.qemu_accelerator
   boot_command = split("\n", format(
     join("\n", local.boot_command), var.qemu_disk_name, var.qemu_disk_name, var.qemu_disk_name
   ))
-  boot_wait           = var.boot_wait
-  cpus                = var.num_cpus
-  disk_interface      = "virtio"
-  disk_size           = var.disk_size
-  display             = var.qemu_display
-  format              = "qcow2"
-  headless            = var.headless
+  boot_wait         = var.boot_wait
+  cdrom_interface   = var.qemu_cdrom_interface
+  cpu_model         = "host"
+  cpus              = var.num_cpus
+  disk_interface    = "virtio"
+  disk_size         = var.disk_size
+  display           = var.qemu_display
+  efi_boot          = var.qemu_efi_boot
+  efi_firmware_code = var.qemu_efi_firmware_code
+  efi_firmware_vars = var.qemu_efi_firmware_vars
+  format            = "qcow2"
+  headless          = var.headless
   http_content = {
     "/answers.txt" = templatefile("${path.root}/answers.txt.pkrtpl.hcl", {
       additional_netif = []
     })
     "/install.sh" = templatefile("${path.root}/install.sh.pkrtpl.hcl", {
-      additional_lines = []
+      additional_lines = var.qemu_install_commands
     })
   }
   iso_checksum        = var.iso_checksum
   iso_urls            = local.iso_urls
+  machine_type        = var.qemu_machine_type
   memory              = var.mem_size
   net_device          = "virtio-net"
   output_directory    = "output/${local.vm_name}-qemu"
+  qemuargs            = var.qemuargs
+  qemu_binary         = var.qemu_binary
   shutdown_command    = "poweroff"
   ssh_password        = var.ssh_password
   ssh_port            = 22
@@ -530,15 +583,15 @@ source "virtualbox-iso" "default" {
       additional_lines = []
     })
   }
-  iso_checksum         = var.iso_checksum
-  iso_urls             = local.iso_urls
-  memory               = var.mem_size
-  output_directory     = "output/${local.vm_name}-virtualbox"
-  shutdown_command     = "poweroff"
-  ssh_password         = var.ssh_password
-  ssh_port             = 22
-  ssh_timeout          = var.ssh_timeout
-  ssh_username         = var.ssh_username
+  iso_checksum     = var.iso_checksum
+  iso_urls         = local.iso_urls
+  memory           = var.mem_size
+  output_directory = "output/${local.vm_name}-virtualbox"
+  shutdown_command = "poweroff"
+  ssh_password     = var.ssh_password
+  ssh_port         = 22
+  ssh_timeout      = var.ssh_timeout
+  ssh_username     = var.ssh_username
   vboxmanage = [
     ["modifyvm", "{{ .Name }}", "--nat-localhostreachable1", "on"],
     ["modifyvm", "{{ .Name }}", "--rtcuseutc", "on"]
@@ -551,15 +604,15 @@ source "vmware-iso" "default" {
   boot_command = split("\n", format(
     join("\n", local.boot_command), var.vmware_disk_name, var.vmware_disk_name, var.vmware_disk_name
   ))
-  boot_wait            = var.boot_wait
-  cdrom_adapter_type   = var.vmware_cdrom_adapter_type
-  cpus                 = var.num_cpus
-  disk_adapter_type    = var.vmware_disk_adapter_type
-  disk_size            = var.disk_size
-  disk_type_id         = "0"
-  fusion_app_path      = var.vmware_fusion_app_path
-  guest_os_type        = var.vmware_guest_os_type
-  headless             = var.headless
+  boot_wait          = var.boot_wait
+  cdrom_adapter_type = var.vmware_cdrom_adapter_type
+  cpus               = var.num_cpus
+  disk_adapter_type  = var.vmware_disk_adapter_type
+  disk_size          = var.disk_size
+  disk_type_id       = "0"
+  fusion_app_path    = var.vmware_fusion_app_path
+  guest_os_type      = var.vmware_guest_os_type
+  headless           = var.headless
   http_content = {
     "/answers.txt" = templatefile("${path.root}/answers.txt.pkrtpl.hcl", {
       additional_netif = []
@@ -597,12 +650,12 @@ source "vmware-iso" "esxi" {
   boot_command = split("\n", format(
     join("\n", local.boot_command), var.esxi_disk_name, var.esxi_disk_name, var.esxi_disk_name
   ))
-  boot_wait               = var.boot_wait
-  cpus                    = var.num_cpus
-  disk_size               = var.disk_size
-  disk_type_id            = "thin"
-  guest_os_type           = var.esxi_guest_os_type
-  headless                = var.headless
+  boot_wait     = var.boot_wait
+  cpus          = var.num_cpus
+  disk_size     = var.disk_size
+  disk_type_id  = "thin"
+  guest_os_type = var.esxi_guest_os_type
+  headless      = var.headless
   http_content = {
     "/answers.txt" = templatefile("${path.root}/answers.txt.pkrtpl.hcl", {
       additional_netif = []

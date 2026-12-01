@@ -42,6 +42,12 @@
       which is the major version number of Alpine Linux releases.
     * Add UTM support for Apple Silicon Macs.
   * [Alpine 3.23](alpine/alpine-3.23/README.md):
+    * Add configurable QEMU settings to all four variants and aarch64
+      defaults for Apple Silicon Macs, with HVF acceleration, UEFI
+      firmware, VirtIO devices and USB input.  Configure the EFI
+      fallback loader and boot entry before rebooting.  Document macOS
+      prerequisites, build commands and the new parameters, including
+      direct use of the libvirt-format box with Vagrant's QEMU provider.
     * Upgrade all four variants to Alpine Linux 3.23.8 (#316), with box
       version `323.8.20261105` and updated standard and virt ISO
       references for x86_64, x86, and aarch64.  Refresh the Docker
