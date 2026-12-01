@@ -40,7 +40,7 @@ variable "boot_wait" {
 
 variable "box_version" {
   type        = string
-  default     = "323.7.20261021"
+  default     = "323.8.20261105"
   description = "Version number of this Vagrant box."
 }
 
@@ -713,7 +713,7 @@ build {
       "DOCKER=docker=${var.docker_version}",
       "DOCKER_COMPOSE=docker-cli-compose=${var.docker_compose_version}",
       "OS_VER=v${var.os_ver}",
-      "PYTHON_PIP=py3-pip=25.1.1-r1",
+      "PYTHON_PIP=py3-pip=25.1.1-r2",
       "PY_BCRYPT=py3-bcrypt=5.0.0-r0",
       "PY_CRYPTOGRAPHY=py3-cryptography=46.0.7-r0",
       "PY_PYNACL=py3-pynacl=1.6.2-r0",
