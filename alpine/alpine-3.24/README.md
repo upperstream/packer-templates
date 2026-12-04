@@ -10,7 +10,8 @@ x86, and aarch64)
 * [Virtualbox][] version 7.0+
 * [VMware][] Workstation version 17.0+ / VMware Fusion v13.0+
 * [ESXi][] (vSphere Hypervisor) version 7.0+
-* [QEMU][] version 4.2+ / [libvirt][] 6.0+
+* [QEMU][] version 4.2+ / [libvirt][] 6.0+ on Linux, or Homebrew QEMU
+  on an Apple Silicon Mac
 * [Hyper-V][] on Windows 10
 * [Parallels][] version 18.0+
 * [UTM][] on an Apple Silicon Mac, with the `vagrant-utm` Vagrant plugin
@@ -28,6 +29,16 @@ Packer plugin version 4.0.0 or later:
 For UTM builds, also install the Vagrant provider plugin:
 
     vagrant plugin install vagrant-utm
+
+For standalone QEMU builds on Apple Silicon, install Homebrew QEMU and
+the Vagrant QEMU provider:
+
+    brew install qemu
+    vagrant plugin install vagrant-qemu
+
+The aarch64 variable files use firmware from
+`/opt/homebrew/share/qemu/`.  Override `qemu_efi_firmware_code` and
+`qemu_efi_firmware_vars` if QEMU is installed elsewhere.
 
 [ESXi]: http://www.vmware.com/products/vsphere-hypervisor
   "Free VMware vSphere Hypervisor, Free Virtualization (ESXi)"
@@ -145,7 +156,9 @@ packer build -only=vmware-iso.esxi \
 
 (Note that created VM will be unregistered from your Inventory.)
 
-### QEMU/libvirt
+### QEMU
+
+#### Linux with KVM/Libvirt
 
 From the terminal, invoke the following command for Libvirt provider:
 
@@ -175,6 +188,53 @@ directly imported to QEMU.
 
 QEMU build intends to create x86_64 box and x86 box on x86_64 Linux
 host.
+
+#### Apple Silicon with HVF
+
+From this directory on an Apple Silicon Mac, build the aarch64 box:
+
+    packer build -only=qemu.default \
+      -var-file=vars-alpine-standard-3.24-aarch64.pkrvars.hcl \
+      -var=qemu_use_default_display=false \
+      alpine-3.24-minimal.pkr.hcl
+
+This selects HVF acceleration, the `virt` machine, a host CPU, UEFI
+firmware, VirtIO graphics and SCSI CD-ROM devices, and USB keyboard
+and tablet input.  Setting `qemu_use_default_display=false` enables
+the `cocoa` display selected by the variable file.  The virt aarch64
+variable file uses the same QEMU settings.  Linux x86 and x86_64
+builds retain the KVM defaults.
+
+Before rebooting, the aarch64 QEMU installer mounts the EFI system
+partition, copies GRUB to `EFI/BOOT/BOOTAA64.EFI`, and creates an
+`Alpine` firmware boot entry with `efibootmgr`.  These additional
+installation commands apply only to standalone QEMU, not UTM or
+other builders.
+
+The resulting box is
+`Alpine-standard-3.24-minimal-v324.4.20261105-aarch64-libvirt.box`.
+The VM image is also available in
+`output/Alpine-standard-3.24-minimal-v324.4.20261105-aarch64-qemu`.
+Add the box to Vagrant with:
+
+    vagrant box add \
+      Alpine-standard-3.24-minimal-v324.4.20261105-aarch64-libvirt.box \
+      --name Alpine-standard-3.24-minimal-v324.4.20261105-aarch64 \
+      --provider libvirt
+
+In a separate directory for your Vagrant project, initialise and start
+the guest with the QEMU provider:
+
+    vagrant init Alpine-standard-3.24-minimal-v324.4.20261105-aarch64
+    vagrant up --provider qemu
+
+The `libvirt` provider name in `vagrant box add` identifies the box
+format; `qemu` in `vagrant up` selects the provider that runs the VM.
+No box conversion or libvirt daemon is required on the Mac.
+
+Replace `minimal` with `docker`, `dwm`, or `xfce` in the template name
+to build another variant.  The corresponding box filename contains
+that variant name instead of `minimal`.
 
 ### Hyper-V
 
@@ -367,9 +427,30 @@ or `-var-file` command line options to `packer`:
 * `num_cpus` - The number of CPUs.  Defaults to `2`.
 * `os_ver` - Alpine release series.  Defaults to `3.24`.
 * `parallels_disk_name` - Disk name for Parallels box.
+* `qemuargs` - Additional QEMU argument groups.  Defaults to `[]`.
+* `qemu_accelerator` - QEMU accelerator.  Defaults to `kvm`; the
+  aarch64 variable files select `hvf` for Apple Silicon Macs.
+* `qemu_binary` - QEMU executable.  Defaults to `qemu-system-x86_64`;
+  the aarch64 variable files select `qemu-system-aarch64`.
+* `qemu_cdrom_interface` - CD-ROM interface.  Defaults to `null`,
+  using the plugin default.  The aarch64 files select `virtio-scsi`.
 * `qemu_disk_name` - Disk name for QEMU box.
 * `qemu_display` - Value for `-display` option for QEMU.  Defaults to an
-  empty string.
+  empty string; the aarch64 files select `cocoa`.  Only used when
+  `qemu_use_default_display` is `false`.
+* `qemu_efi_boot` - Enable UEFI boot.  Defaults to `false`; the
+  aarch64 variable files set this to `true`.
+* `qemu_efi_firmware_code` - UEFI firmware code path.  Defaults to
+  `null`; the aarch64 files select
+  `/opt/homebrew/share/qemu/edk2-aarch64-code.fd`.
+* `qemu_efi_firmware_vars` - UEFI variable-store template path.
+  Defaults to `null`; the aarch64 files select
+  `/opt/homebrew/share/qemu/edk2-arm-vars.fd`.
+* `qemu_install_commands` - Extra installer shell commands run before
+  rebooting.  Defaults to `[]`; the aarch64 files configure the EFI
+  fallback loader and firmware boot entry.
+* `qemu_machine_type` - QEMU machine type.  Defaults to `pc`; the
+  aarch64 variable files select `virt`.
 * `qemu_use_default_display` - Do not pass `-display` option to QEMU if
   `true`.  Defaults to `true`.
 * `root_password` - Password for `root` user.  Defaults to `vagrant`.

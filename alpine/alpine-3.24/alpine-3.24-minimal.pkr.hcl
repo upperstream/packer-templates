@@ -159,6 +159,60 @@ variable "parallels_disk_name" {
   description = "Disk name for Parallels box"
 }
 
+variable "qemuargs" {
+  type        = list(list(string))
+  default     = []
+  description = "Additional QEMU argument groups."
+}
+
+variable "qemu_accelerator" {
+  type        = string
+  default     = "kvm"
+  description = "QEMU accelerator, such as kvm or hvf."
+}
+
+variable "qemu_binary" {
+  type        = string
+  default     = "qemu-system-x86_64"
+  description = "QEMU executable for the target architecture."
+}
+
+variable "qemu_cdrom_interface" {
+  type        = string
+  default     = null
+  description = "CD-ROM interface, or null to use the QEMU plugin default."
+}
+
+variable "qemu_efi_boot" {
+  type        = bool
+  default     = false
+  description = "Enable UEFI boot for QEMU."
+}
+
+variable "qemu_efi_firmware_code" {
+  type        = string
+  default     = null
+  description = "Path to the QEMU UEFI firmware code."
+}
+
+variable "qemu_efi_firmware_vars" {
+  type        = string
+  default     = null
+  description = "Path to the QEMU UEFI variable-store template."
+}
+
+variable "qemu_install_commands" {
+  type        = list(string)
+  default     = []
+  description = "Extra QEMU installer shell commands run before rebooting."
+}
+
+variable "qemu_machine_type" {
+  type        = string
+  default     = "pc"
+  description = "QEMU machine type."
+}
+
 variable "qemu_disk_name" {
   type        = string
   default     = "vda"
@@ -425,30 +479,38 @@ source "parallels-iso" "default" {
 }
 
 source "qemu" "default" {
-  accelerator = "kvm"
+  accelerator = var.qemu_accelerator
   boot_command = split("\n", format(
     join("\n", local.boot_command), var.qemu_disk_name, var.qemu_disk_name, var.qemu_disk_name
   ))
-  boot_wait      = var.boot_wait
-  cpus           = var.num_cpus
-  disk_interface = "virtio"
-  disk_size      = var.disk_size
-  display        = var.qemu_display
-  format         = "qcow2"
-  headless       = var.headless
+  boot_wait         = var.boot_wait
+  cdrom_interface   = var.qemu_cdrom_interface
+  cpu_model         = "host"
+  cpus              = var.num_cpus
+  disk_interface    = "virtio"
+  disk_size         = var.disk_size
+  display           = var.qemu_display
+  efi_boot          = var.qemu_efi_boot
+  efi_firmware_code = var.qemu_efi_firmware_code
+  efi_firmware_vars = var.qemu_efi_firmware_vars
+  format            = "qcow2"
+  headless          = var.headless
   http_content = {
     "/answers.txt" = templatefile("${path.root}/answers.txt.pkrtpl.hcl", {
       additional_netif = []
     })
     "/install.sh" = templatefile("${path.root}/install.sh.pkrtpl.hcl", {
-      additional_lines = []
+      additional_lines = var.qemu_install_commands
     })
   }
   iso_checksum        = var.iso_checksum
   iso_urls            = local.iso_urls
+  machine_type        = var.qemu_machine_type
   memory              = var.mem_size
   net_device          = "virtio-net"
   output_directory    = "output/${local.vm_name}-qemu"
+  qemuargs            = var.qemuargs
+  qemu_binary         = var.qemu_binary
   shutdown_command    = "poweroff"
   ssh_password        = var.ssh_password
   ssh_port            = 22
