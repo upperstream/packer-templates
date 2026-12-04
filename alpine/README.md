@@ -4,6 +4,7 @@
 
 Templates support x86_64, x86, and aarch64.
 
+* [alpine-3.24](alpine-3.24/README.md) - templates for Alpine Linux 3.24.4
 * [alpine-3.23](alpine-3.23/README.md) - templates for Alpine Linux 3.23.8
 * [alpine-3.22](alpine-3.22/README.md) - templates for Alpine Linux 3.22.8
 * [alpine-3.21](alpine-3.21/README.md) - templates for Alpine Linux 3.21.10

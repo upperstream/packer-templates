@@ -3,6 +3,10 @@
 ## [Unreleased][]
 
 * Added
+  * [Alpine 3.24](alpine/alpine-3.24/README.md): Add minimal, Docker,
+    dwm and Xfce templates for Alpine Linux 3.24.4 (#319), with box
+    version `324.4.20261105`, standard and virt media for x86_64, x86
+    and aarch64, and package pins from the v3.24 repositories.
   * [FreeBSD](freebsd/README.md):
     * Add templates for [FreeBSD 14.5-RELEASE](freebsd/freebsd-14.5/README.md),
       with box version `14.5.20260908` and package pins from the
