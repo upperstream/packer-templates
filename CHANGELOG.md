@@ -11,8 +11,8 @@
     * Add templates for [FreeBSD 14.5-RELEASE](freebsd/freebsd-14.5/README.md),
       with box version `14.5.20260908` and package pins from the
       `release_5` repository (#311), including UTM support. (#311)
-    * Add templates for [FreeBSD 15.2-RC1](freebsd/freebsd-15.2/README.md)
-      with box version `1.20261127`.  Use the `release_2` ports and
+    * Add templates for [FreeBSD 15.2-RC2](freebsd/freebsd-15.2/README.md)
+      with box version `2.20261206`.  Use the `release_2` ports and
       `kmods_latest_2` kernel module repositories. (#322)
       Add QEMU support for Apple Silicon Macs to all three variants,
       with configurable UEFI firmware and devices, HVF acceleration, USB

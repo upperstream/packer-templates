@@ -2,8 +2,8 @@ ABI                 = "FreeBSD:15:aarch64"
 arch                = "aarch64"
 ca_root_nss_version = "3.134"
 DISTRIBUTIONS       = "'base.txz kernel.txz'"
-iso_checksum        = "file:https://download.freebsd.org/releases/ISO-IMAGES/15.2/CHECKSUM.SHA256-FreeBSD-15.2-RC1-arm64-aarch64"
-iso_name            = "FreeBSD-15.2-RC1-arm64-aarch64-dvd1.iso"
+iso_checksum        = "file:https://download.freebsd.org/releases/ISO-IMAGES/15.2/CHECKSUM.SHA256-FreeBSD-15.2-RC2-arm64-aarch64"
+iso_name            = "FreeBSD-15.2-RC2-arm64-aarch64-dvd1.iso"
 qemuargs = [
   # Keep the EFI framebuffer: FreeBSD's built-in VirtIO GPU lacks mmap
   # support required by the scfb X.Org driver.
