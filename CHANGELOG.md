@@ -123,6 +123,13 @@
       when initialising plugins.  Mark VMware and ESXi builds as no
       longer tested, and correct build selectors and documented defaults.
   * [NetBSD 11](netbsd/netbsd-11/README.md):
+    * Upgrade all four variants to NetBSD 11.1 (#329), with box version
+      `11.1.20261102` and updated amd64, i386 and aarch64 installation
+      media and checksum manifests.  Update VM and box names and the
+      documented release defaults.  Refresh package pins against the
+      common `11.0_2026Q3` repository on all three architectures.  Use
+      the shared Xfce provisioner to install service scripts and start
+      a private D-Bus session without patching packaged files.
     * Upgrade templates to NetBSD 11.0 final release, with box version
       `11.0.20260730` and updated installation media references for
       amd64, i386, and aarch64.  Use the available pkgsrc `11.0_2026Q2`

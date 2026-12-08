@@ -45,8 +45,8 @@ variable "boot_wait" {
 }
 
 variable "box_version" {
-  type    = string
-  default = "11.0.20260730"
+  type        = string
+  default     = "11.1.20261102"
   description = "Vagrant box version."
 }
 
@@ -148,17 +148,17 @@ variable "extraction_wait" {
 
 variable "iso_checksum" {
   type    = string
-  default = "file:https://cdn.netbsd.org/pub/NetBSD/images/11.0/SHA512"
+  default = "file:https://cdn.netbsd.org/pub/NetBSD/images/11.1/SHA512"
 }
 
 variable "iso_file_name" {
   type    = string
-  default = "NetBSD-11.0-amd64.iso"
+  default = "NetBSD-11.1-amd64.iso"
 }
 
 variable "iso_path" {
   type    = string
-  default = "NetBSD/images/11.0"
+  default = "NetBSD/images/11.1"
 }
 
 variable "iso_url" {
@@ -190,7 +190,7 @@ variable "package_arch" {
 
 variable "package_branch" {
   type        = string
-  default     = "11.0_2026Q2"
+  default     = "11.0_2026Q3"
   description = "pkgsrc branch name for binary packages."
 }
 
@@ -301,7 +301,7 @@ variable "virtualbox_guest_os_type" {
 
 variable "vm_name" {
   type    = string
-  default = "NetBSD-11.0"
+  default = "NetBSD-11.1"
 }
 
 variable "vmware_cdrom_adapter_type" {
@@ -343,7 +343,7 @@ locals {
     "1<wait10><wait10><wait5>",                                                 # Welcome message
     "a<wait><enter><wait>",                                                     # Installation messages in English
     "${local.selector_keyboard_type[var.arch]}",                                # Keyboard type - US English; skip for aarch64
-    "a<wait><enter><wait>",                                                     # NetBSD-11.0 Install System - Install NewtBSD to hard disk
+    "a<wait><enter><wait>",                                                     # NetBSD-11.1 Install System - Install NewtBSD to hard disk
     "b<wait><enter><wait>",                                                     # Shall we continue? - Yes
     "a<wait><enter><wait>",                                                     # Available disks - sd0
     "a<wait><enter><wait>",                                                     # Select a partitioning scheme - GPT
@@ -781,7 +781,7 @@ build {
   provisioner "shell" {
     environment_vars = [
       "DOAS=doas-6.3p2nb2",
-      "RSYNC=rsync-3.4.4",
+      "RSYNC=rsync-3.5.2nb1",
       "VAGRANT_GROUP=${var.vagrant_group}",
       "VAGRANT_PASSWORD=${var.vagrant_password}",
       "VAGRANT_USER=${var.vagrant_username}"
@@ -792,7 +792,7 @@ build {
 
   provisioner "shell" {
     environment_vars = [
-      "QEMU_GUEST_AGENT=qemu-guest-agent-11.0.1nb1"
+      "QEMU_GUEST_AGENT=qemu-guest-agent-11.1.1nb1"
     ]
     execute_command = "chmod +x {{ .Path }}; {{ .Vars }} PATH=$PATH:/usr/sbin {{ .Path }}"
     only = [
@@ -804,7 +804,7 @@ build {
 
   provisioner "shell" {
     environment_vars = [
-      "OPEN_VM_TOOLS=open-vm-tools-12.5.4nb3"
+      "OPEN_VM_TOOLS=open-vm-tools-12.5.4nb4"
       #      "XF86_INPUT_VMMOUSE=xf86-input-vmmouse",
       #      "XF86_VIDEO_VMWARE=xf86-video-vmware"
     ]
@@ -820,12 +820,12 @@ build {
       "FAM=fam-2.7.0nb10",
       "VAGRANT_GROUP=${var.vagrant_group}",
       "VAGRANT_USER=${var.vagrant_username}",
-      "X11VNC=x11vnc-0.9.17nb4",
-      "XFCE4=xfce4-4.20.0nb18",
+      "X11VNC=x11vnc-0.9.17nb5",
+      "XFCE4=xfce4-4.20.0nb20",
       "XRANDR=xrandr-1.5.4"
     ]
     execute_command = "chmod +x {{ .Path }}; {{ .Vars }} PATH=$PATH:/usr/sbin {{ .Path }}"
-    script          = "../provisioners/xfce_netbsd11.0.sh"
+    script          = "../provisioners/xfce_netbsd9.5+.sh"
   }
 
   provisioner "shell" {

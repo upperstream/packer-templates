@@ -1,6 +1,6 @@
-# Packer templates for NetBSD 11.0
+# Packer templates for NetBSD 11.1
 
-Templates to create Vagrant boxes for NetBSD 11.0 (amd64, i386, and aarch64).
+Templates to create Vagrant boxes for NetBSD 11.1 (amd64, i386, and aarch64).
 
 ## Prerequisites
 
@@ -25,7 +25,7 @@ The templates require these minimum Packer plugin versions:
 * QEMU: 1.1.7
 * Vagrant: 1.1.7
 * VirtualBox: 1.1.5
-* VMware: 1.0.11
+* VMware: 1.2.0 (below 2.0.0)
 * UTM: 4.0.0
 
 The VMware plugin is constrained to versions below 2.0.0 because these
@@ -60,14 +60,14 @@ From the terminal, invoke the following command for VirtualBox provider:
 
     packer build -only=virtualbox-iso.default netbsd-11-minimal.pkr.hcl
 
-You will find a vagrant box file named `NetBSD-11.0-minimal-v11.0.20260730-amd64-virtualbox.box`
+You will find a vagrant box file named `NetBSD-11.1-minimal-v11.1.20261102-amd64-virtualbox.box`
 in the same directory after the command has succeeded.
 
-Then you can add the box named `NetBSD-11.0-minimal-v11.0.20260730`
+Then you can add the box named `NetBSD-11.1-minimal-v11.1.20261102`
 to your box list by the following command:
 
-    vagrant box add NetBSD-11.0-minimal-v11.0.20260730-amd64-virtualbox.box \
-        --name NetBSD-11.0-minimal-v11.0.20260730 --provider virtualbox
+    vagrant box add NetBSD-11.1-minimal-v11.1.20261102-amd64-virtualbox.box \
+        --name NetBSD-11.1-minimal-v11.1.20261102 --provider virtualbox
 
 ### VMware
 
@@ -77,14 +77,14 @@ From the terminal, invoke the following command for VMware provider:
 
     packer build -only=vmware-iso.default netbsd-11-minimal.pkr.hcl
 
-You will find a vagrant box file named `NetBSD-11.0-minimal-v11.0.20260730-amd64-vmware.box`
+You will find a vagrant box file named `NetBSD-11.1-minimal-v11.1.20261102-amd64-vmware.box`
 in the same directory after the command has succeeded.
 
-Then you can add the box named `NetBSD-11.0-minimal-v11.0.20260730`
+Then you can add the box named `NetBSD-11.1-minimal-v11.1.20261102`
 to your box list by the following command:
 
-    vagrant box add NetBSD-11.0-minimal-v11.0.20260730-amd64-vmware.box \
-        --name NetBSD-11.0-minimal-v11.0.20260730 --provider vmware_desktop
+    vagrant box add NetBSD-11.1-minimal-v11.1.20261102-amd64-vmware.box \
+        --name NetBSD-11.1-minimal-v11.1.20261102 --provider vmware_desktop
 
 VMware builds were previously tested with amd64 and i386 guests on an
 amd64 host, and evbarm aarch64 guests on an Apple Silicon Mac host.
@@ -123,14 +123,14 @@ From the terminal, invoke the following command for Libvirt provider:
 
     packer build -only=qemu.default netbsd-11-minimal.pkr.hcl
 
-You will find a vagrant box file named `NetBSD-11.0-minimal-v11.0.20260730-amd64-libvirt.box`
+You will find a vagrant box file named `NetBSD-11.1-minimal-v11.1.20261102-amd64-libvirt.box`
 in the same directory after the command has succeeded.
 
-Then you can add the box named `NetBSD-11.0-minimal-v11.0.20260730`
+Then you can add the box named `NetBSD-11.1-minimal-v11.1.20261102`
 to your box list by the following command:
 
-    vagrant box add NetBSD-11.0-minimal-v11.0.20260730-amd64-libvirt.box \
-        --name NetBSD-11.0-minimal-v11.0.20260730 --provider libvirt
+    vagrant box add NetBSD-11.1-minimal-v11.1.20261102-amd64-libvirt.box \
+        --name NetBSD-11.1-minimal-v11.1.20261102 --provider libvirt
 
 In the `output` directory you will also find a VM image that can be
 directly imported to QEMU.
@@ -142,7 +142,7 @@ host.
 
 From the terminal, invoke the following command for Hyper-V provider:
 
-    packer build -only=hyperv-iso -var hyperv_ssh_host=192.168.1.2 \
+    packer build -only=hyperv-iso.default -var hyperv_ssh_host=192.168.1.2 \
         -var hyperv_host_cidr=192.168.1.2/24 \
         -var hyperv_gateway=192.168.1.1 netbsd-11-minimal.pkr.hcl
 
@@ -150,14 +150,14 @@ Because Packer Hyper-V builder cannot detect IP address of a NetBSD VM,
 you must provide static network settings so that the VM is configured to
 have a static IP address.
 
-You will find a vagrant box file named `NetBSD-11.0-minimal-v11.0.20260730-amd64-hyperv.box`
+You will find a vagrant box file named `NetBSD-11.1-minimal-v11.1.20261102-amd64-hyperv.box`
 in the same directory after the command has succeeded.
 
-Then you can add the box named `NetBSD-11.0-minimal-v11.0.20260730`
+Then you can add the box named `NetBSD-11.1-minimal-v11.1.20261102`
 to your box list by the following command:
 
-    vagrant box add NetBSD-11.0-minimal-v11.0.20260730-amd64-hyperv.box \
-        --name NetBSD-11.0-minimal-v11.0.20260730 --provider hyperv
+    vagrant box add NetBSD-11.1-minimal-v11.1.20261102-amd64-hyperv.box \
+        --name NetBSD-11.1-minimal-v11.1.20261102 --provider hyperv
 
 ### UTM
 
@@ -175,10 +175,10 @@ You can also use the same command with `netbsd-11-xorg.pkr.hcl`,
 Set `utm_keep_registered` to `true` if you would like to keep the VM
 registered after build.
 
-Then add the box named `NetBSD-11.0-minimal-v11.0.20260730`:
+Then add the box named `NetBSD-11.1-minimal-v11.1.20261102`:
 
-    vagrant box add NetBSD-11.0-minimal-v11.0.20260730-aarch64-utm.box \
-        --name NetBSD-11.0-minimal-v11.0.20260730 --provider utm
+    vagrant box add NetBSD-11.1-minimal-v11.1.20261102-aarch64-utm.box \
+        --name NetBSD-11.1-minimal-v11.1.20261102 --provider utm
 
 Note: UTM builds are intended for aarch64 images on Apple Silicon hosts.
 
@@ -218,11 +218,11 @@ use `doas`.
 Each template supports the following builders: VirtualBox, VMware, ESXi,
 Hyper-V, QEMU/libvirt, and UTM.
 
-* `netbsd-11-minimal.pkr.hcl` - NetBSD 11.0
-* `netbsd-11-xorg.pkr.hcl` - NetBSD 11.0 + [X.Org][]
-* `netbsd-11-dwm.pkr.hcl` - NetBSD 11.0 + X.Org + [dwm][] + [st][] +
+* `netbsd-11-minimal.pkr.hcl` - NetBSD 11.1
+* `netbsd-11-xorg.pkr.hcl` - NetBSD 11.1 + [X.Org][]
+* `netbsd-11-dwm.pkr.hcl` - NetBSD 11.1 + X.Org + [dwm][] + [st][] +
   [dmenu][], with [XDM] enabled
-* `netbsd-11-xfce.pkr.hcl` - NetBSD 11.0 + [Xfce][], with XDM
+* `netbsd-11-xfce.pkr.hcl` - NetBSD 11.1 + [Xfce][], with XDM
   enabled
 
 While `netbsd-11-*.pkr.hcl` templates generate amd64 boxes by
@@ -252,7 +252,10 @@ or `-var-file` command line options to `packer`:
 * `arch` - Target architecture.  Default value is `amd64`.  Valid values
   are `amd64`, `i386`, and `aarch64`.
 * `boot_wait` - Override `boot_wait` default setting, which is `10s`.
-* `box_version` - Vagrant box version.  Default value is `11.0.20260730`.
+  On slower hosts, use `-var boot_wait=90s` if installer answers arrive
+  before the language menu.  Use `extraction_wait` separately if answers
+  arrive before distribution-set extraction has finished.
+* `box_version` - Vagrant box version.  Default value is `11.1.20261102`.
 * `disk_size` - Disk size of the created VM.  Default value is `40960`
   which means 40GB.
 * `dist_server` - Distribution server for ISO downloads.  Default value
@@ -292,12 +295,12 @@ or `-var-file` command line options to `packer`:
 * `hyperv_switch_name` - Network switch name on Hyper-V builder.
   Default value is `Default Switch`.
 * `iso_checksum` - ISO checksum value or URL.  Default value is
-  `file:https://cdn.netbsd.org/pub/NetBSD/images/11.0/SHA512`.
+  `file:https://cdn.netbsd.org/pub/NetBSD/images/11.1/SHA512`.
 * `iso_file_name` - ISO filename.  Default value depends on architecture:
-  `NetBSD-11.0-amd64.iso`, `NetBSD-11.0-i386.iso`, or
-  `NetBSD-11.0-evbarm-aarch64.iso`.
+  `NetBSD-11.1-amd64.iso`, `NetBSD-11.1-i386.iso`, or
+  `NetBSD-11.1-evbarm-aarch64.iso`.
 * `iso_path` - ISO path on the distribution server.  Default value is
-  `NetBSD/images/11.0`.
+  `NetBSD/images/11.1`.
 * `iso_url` - Full path to the install media.  This URL will be the
    first preference if set.
 * `mem_size` - RAM size of the created VM.  Default value is `512`
@@ -307,9 +310,12 @@ or `-var-file` command line options to `packer`:
 * `package_arch` - Architecture for binary packages.  Default value is
   `amd64`.
 * `package_branch` - pkgsrc branch name for binary packages to install.
-  Default value is `11.0_2026Q2`.  This branch provides the pinned
+  Default value is `11.0_2026Q3`.  This branch provides the pinned
   packages for all three architectures, including the Xfce metapackage
   on aarch64.
+  The Xfce variant uses the shared NetBSD 9.5+ provisioner to install
+  service scripts and start a private D-Bus session without patching
+  packaged files.
 * `package_server` - Host name to download packages from.  Default value
   is `http://cdn.netbsd.org`.
 * `parallels_disk_name` - Disk name for Parallels box.  Default value is
@@ -344,7 +350,7 @@ or `-var-file` command line options to `packer`:
   for this user.  Default value is `vagrant`.
 * `variant` - Box variant.  Valid values are `minimal`, `xorg`, `dwm`,
   and `xfce`.  Default depends on the template file used.
-* `vm_name` - Base VM name.  Default value is `NetBSD-11.0`.  The full
+* `vm_name` - Base VM name.  Default value is `NetBSD-11.1`.  The full
   name is `{vm_name}-{variant}-v{box_version}-{arch}`.  This also affects
   box file name and output directory name.
 * `vmware_cdrom_adapter_type` - CD-ROM adapter type for VMware box.
@@ -354,7 +360,7 @@ or `-var-file` command line options to `packer`:
 * `vmware_guest_os_type` - Guest OS type for VMware box.  Default value
   is `other-64`.
 * `vmware_hardware_version` - Hardware version for VMware.  Default
-  value is `13`.
+  value is `19`.
 * `vmware_network_adapter_type` - Network adapter type for VMware.
   Defaults to `e1000`.
 * `virtualbox_disk_name` - Disk name for VirtualBox box.  Default value
