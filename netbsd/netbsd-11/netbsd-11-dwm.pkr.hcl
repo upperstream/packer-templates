@@ -216,6 +216,12 @@ variable "parallels_netif" {
   description = "Network interface for Parallels box."
 }
 
+variable "qemuargs" {
+  type        = list(list(string))
+  default     = []
+  description = "Additional QEMU argument groups, appended to the storage and RNG devices."
+}
+
 variable "qemu_accelerator" {
   type    = string
   default = "kvm"
@@ -224,6 +230,18 @@ variable "qemu_accelerator" {
 variable "qemu_binary" {
   type    = string
   default = "qemu-system-x86_64"
+}
+
+variable "qemu_cdrom_interface" {
+  type        = string
+  default     = null
+  description = "CD-ROM interface for QEMU; null uses the plugin default."
+}
+
+variable "qemu_cpu_model" {
+  type        = string
+  default     = null
+  description = "CPU model for QEMU; null uses the plugin default."
 }
 
 variable "qemu_disk_name" {
@@ -236,10 +254,34 @@ variable "qemu_display" {
   default = ""
 }
 
+variable "qemu_efi_boot" {
+  type        = bool
+  default     = false
+  description = "Enable UEFI boot for QEMU."
+}
+
+variable "qemu_efi_firmware_code" {
+  type        = string
+  default     = null
+  description = "UEFI firmware code path for QEMU."
+}
+
+variable "qemu_efi_firmware_vars" {
+  type        = string
+  default     = null
+  description = "UEFI variable-store template path for QEMU."
+}
+
 variable "qemu_ipv4_prefer" {
   type        = string
   default     = "YES"
   description = "Prefer IPv4 over IPv6 for QEMU and UTM box"
+}
+
+variable "qemu_machine_type" {
+  type        = string
+  default     = "pc"
+  description = "Machine type for QEMU."
 }
 
 variable "qemu_use_default_display" {
@@ -561,28 +603,39 @@ source "qemu" "default" {
       "HTTPSERVER={{ .HTTPIP }}:{{ .HTTPPort }} DISK=${var.qemu_disk_name} PARTITION=${var.partition_name} HOSTNAME=${var.hostname} QEMU_IPV4_PREFER=${var.qemu_ipv4_prefer} sh /tmp/install.sh<wait><enter><wait5>"
     ]
   )
-  boot_wait      = var.boot_wait
-  disk_interface = "virtio-scsi"
-  display        = var.qemu_display
-  format         = "qcow2"
-  headless       = var.headless
+  boot_wait         = var.boot_wait
+  cdrom_interface   = var.qemu_cdrom_interface
+  cpu_model         = var.qemu_cpu_model
+  disk_interface    = "virtio-scsi"
+  display           = var.qemu_display
+  efi_boot          = var.qemu_efi_boot
+  efi_firmware_code = var.qemu_efi_firmware_code
+  efi_firmware_vars = var.qemu_efi_firmware_vars
+  format            = "qcow2"
+  headless          = var.headless
   http_content = {
     "/install.sh" = templatefile("${path.root}/install.sh.pkrtpl.hcl", {
-      lines = local.selector_install_script["qemu"]
+      lines = concat(local.selector_install_script["qemu"], var.arch == "aarch64" && var.qemu_efi_boot ? [
+        "sh -e <<'QEMU_EFI'",
+        file("${path.root}/qemu-efi.sh"),
+        "QEMU_EFI"
+      ] : [])
     })
   }
   iso_checksum     = var.iso_checksum
   iso_urls         = local.iso_urls
+  machine_type     = var.qemu_machine_type
   memory           = var.mem_size
   net_device       = "virtio-net-pci"
   output_directory = "output/${local.vm_name}-qemu"
   qemu_binary      = var.qemu_binary
-  qemuargs = [
-    ["-smp", "cpus=1,maxcpus=${var.num_cpus},threads=${var.num_cpus}"],
+  qemuargs = concat([
+    # ARM virt machines do not support the x86 thread topology.
+    ["-smp", var.arch == "aarch64" ? "cpus=${var.num_cpus}" : "cpus=1,maxcpus=${var.num_cpus},threads=${var.num_cpus}"],
     ["-device", "virtio-rng-pci"],
     ["-device", "virtio-scsi-pci,id=scsi0"],
     ["-device", "scsi-hd,bus=scsi0.0,drive=drive0"]
-  ]
+  ], var.qemuargs)
   shutdown_command    = "/sbin/shutdown -p now"
   ssh_password        = var.ssh_password
   ssh_port            = 22
@@ -779,6 +832,16 @@ build {
   }
 
   provisioner "shell" {
+    only = ["qemu.default"]
+    inline = [
+      "if [ '${var.arch}' = aarch64 ]; then",
+      "  mkdir -p /etc/X11/xorg.conf.d",
+      "  printf '%s\\n' 'Section \"Device\"' '    Identifier \"Card0\"' '    Driver \"wsfb\"' 'EndSection' > /etc/X11/xorg.conf.d/wsfb.conf",
+      "fi"
+    ]
+  }
+
+  provisioner "shell" {
     environment_vars = [
       "DOAS=doas-6.3p2nb2",
       "RSYNC=rsync-3.5.2nb1",
@@ -858,6 +921,7 @@ build {
   post-processor "vagrant" {
     keep_input_artifact = true
     compression_level   = 9
+    architecture        = var.arch == "aarch64" ? "arm64" : null
     only = [
       "qemu.default"
     ]

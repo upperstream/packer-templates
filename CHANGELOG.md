@@ -123,6 +123,17 @@
       when initialising plugins.  Mark VMware and ESXi builds as no
       longer tested, and correct build selectors and documented defaults.
   * [NetBSD 11](netbsd/netbsd-11/README.md):
+    * Add QEMU support for Apple Silicon Macs to all four variants,
+      with configurable machine, CPU, UEFI firmware and extra devices.
+      Select HVF, a RAM framebuffer, SCSI CD-ROM and USB input through the
+      aarch64 variable file, without changing amd64/i386 defaults or
+      other builders.  Configure the `wsfb` X.Org driver for aarch64
+      QEMU desktops.  Document macOS prerequisites, build commands and
+      use of libvirt-format boxes with Vagrant's QEMU provider.
+      Mark sysinst's FAT boot partition as an EFI system partition and
+      register the installed aarch64 loader before rebooting, ahead of
+      the attached ISO, using NetBSD's native `efi` utility.
+      Explicitly set `arm64` architecture metadata in aarch64 QEMU boxes.
     * Upgrade all four variants to NetBSD 11.1 (#329), with box version
       `11.1.20261102` and updated amd64, i386 and aarch64 installation
       media and checksum manifests.  Update VM and box names and the
@@ -130,10 +141,6 @@
       common `11.0_2026Q3` repository on all three architectures.  Use
       the shared Xfce provisioner to install service scripts and start
       a private D-Bus session without patching packaged files.
-    * Upgrade templates to NetBSD 11.0 final release, with box version
-      `11.0.20260730` and updated installation media references for
-      amd64, i386, and aarch64.  Use the available pkgsrc `11.0_2026Q2`
-      repository and matching package versions.
     * Raise minimum Packer plugin versions for Hyper-V, Parallels,
       QEMU, Vagrant, and VirtualBox.
     * Update documented prerequisites to Packer 1.16+, Vagrant 2.4+,

@@ -4,32 +4,15 @@ Templates to create Vagrant boxes for NetBSD 11.1 (amd64, i386, and aarch64).
 
 ## Prerequisites
 
+* [Hyper-V][] on Windows 11+
 * [Packer][] v1.16+
 * [Vagrant][] v2.4+
 * [VirtualBox][] version 7.2+
 * [VMware][] Workstation version 17.0+ / VMware Fusion v13.0+
 * [ESXi][] (vSphere Hypervisor) version 7.0+
-* [QEMU][] version 4.2+ / [libvirt][] 6.0+
+* [QEMU][] version 10.0+ / [libvirt][] 6.0+ on Linux, or Homebrew QEMU
+  on an Apple Silicon Mac
 * [UTM][] v4.7.5
-* [Hyper-V][] on Windows 11+
-
-Initialize the required Packer plugins before building a template:
-
-    packer init netbsd-11-minimal.pkr.hcl
-
-Run `packer init` with the template for the variant you intend to build.
-The templates require these minimum Packer plugin versions:
-
-* Hyper-V: 1.1.5
-* Parallels: 1.2.8
-* QEMU: 1.1.7
-* Vagrant: 1.1.7
-* VirtualBox: 1.1.5
-* VMware: 1.2.0 (below 2.0.0)
-* UTM: 4.0.0
-
-The VMware plugin is constrained to versions below 2.0.0 because these
-templates retain the ESXi builder, which was removed in version 2.0.0.
 
 [ESXi]: http://www.vmware.com/products/vsphere-hypervisor
   "Free VMware vSphere Hypervisor, Free Virtualization (ESXi)"
@@ -117,7 +100,9 @@ feature by adding `-var esxi_vnc_over_websocket=false` parameter:
     packer build -only=vmware-iso.esxi \
         -var esxi_vnc_over_websocket=false netbsd-11-minimal.pkr.hcl
 
-### QEMU/libvirt
+### QEMU
+
+#### Linux with KVM/Libvirt
 
 From the terminal, invoke the following command for Libvirt provider:
 
@@ -135,8 +120,74 @@ to your box list by the following command:
 In the `output` directory you will also find a VM image that can be
 directly imported to QEMU.
 
-QEMU/libvirt build is tested with only amd64 and i386 guests on amd64
-host.
+#### Apple Silicon with HVF
+
+For native aarch64 builds on an Apple Silicon Mac, use:
+
+    packer build -only=qemu.default \
+        -var-file=vars-netbsd-11-aarch64.pkrvars.hcl \
+        netbsd-11-minimal.pkr.hcl
+
+The variable file selects HVF acceleration, the `virt` machine, the
+host CPU, UEFI firmware, a RAM framebuffer, VirtIO SCSI CD-ROM, and USB
+keyboard and tablet input.  The disk remains VirtIO SCSI (`sd0`), and
+the aarch64 root partition is `dk1`.  The explicit `cocoa` display takes
+precedence over `qemu_use_default_display` unless `headless=true`.
+These settings require an Apple Silicon host, not cross-architecture
+software emulation.  The amd64 and i386 Linux defaults are unchanged.
+
+The desktop variants configure NetBSD's `wsfb` X.Org driver for the RAM
+framebuffer.  The VirtIO GPU driver does not provide the framebuffer
+mapping needed by X.Org.  Framebuffer desktops have no hardware OpenGL
+acceleration or runtime resolution changes through `xrandr`.
+
+Before the first reboot, `qemu-efi.sh` mounts the installed EFI system
+partition at `/boot`, checks the fallback loader, marks the FAT
+partition as an EFI system partition, and uses NetBSD's `efi` utility
+to register it first in the firmware boot order.  This keeps the
+attached ISO from restarting the installer.  The helper runs
+only for aarch64 QEMU UEFI builds and leaves other builders unchanged.
+It expects sysinst's default layout, with the EFI system partition at
+GPT index 1, and stops on missing EFI runtime services or a missing
+loader.
+
+The resulting box is
+`NetBSD-11.1-minimal-v11.1.20261102-aarch64-libvirt.box`, with the
+VM image in
+`output/NetBSD-11.1-minimal-v11.1.20261102-aarch64-qemu`.
+Vagrant's QEMU provider accepts this libvirt-format box directly.
+The aarch64 box metadata explicitly identifies the guest as `arm64`,
+including when the build host uses a different architecture.
+
+Import the box with:
+
+    vagrant box add \
+        NetBSD-11.1-minimal-v11.1.20261102-aarch64-libvirt.box \
+        --name NetBSD-11.1-minimal-v11.1.20261102-aarch64 \
+        --provider libvirt
+
+In a separate directory for your Vagrant project, run:
+
+    vagrant init NetBSD-11.1-minimal-v11.1.20261102-aarch64
+    vagrant up --provider qemu
+
+The `libvirt` provider name during import identifies the box format;
+`qemu` selects the runtime provider.  No box conversion is required.
+The QEMU provider starts headless by default.  To use a local desktop,
+add this block inside your project's `Vagrant.configure` block:
+
+    config.vm.provider "qemu" do |qe|
+      qe.no_daemonize = true
+      qe.other_default = %w(-parallel none -monitor none -vga none)
+      qe.extra_qemu_args = [
+        "-device", "virtio-rng-pci",
+        "-device", "ramfb",
+        "-device", "qemu-xhci",
+        "-device", "usb-kbd",
+        "-device", "usb-tablet",
+        "-display", "cocoa"
+      ]
+    end
 
 ### Hyper-V
 
@@ -323,16 +374,33 @@ or `-var-file` command line options to `packer`:
 * `parallels_netif` - Network interface for Parallels box.  Default
   value is `vtnet0`.
 * `partition_name` - Partition name of which NetBSD is install on.
-* `qemu_accelerator` - Accelerator type to run the VM with.  Default
-  value is `kvm`.
-* `qemu_binary` - Name of QEMU binary to invoke. Default value is
+* `qemuargs` - Additional QEMU argument groups, appended to the built-in
+  SMP, RNG and SCSI devices.  Defaults to `[]`.  The aarch64 file adds a
+  RAM framebuffer, USB input and the CD-ROM using `drive=cdrom0`.
+* `qemu_accelerator` - Accelerator type to run the VM with.  Defaults to
+  `kvm`; the aarch64 file selects `hvf`.
+* `qemu_binary` - Name of QEMU binary to invoke.  Default value is
   `qemu-system-x86_64` for amd64 boxes and `qemu-system-i386` for i386
-  boxes.
+  boxes.  The aarch64 file selects `qemu-system-aarch64`.
+* `qemu_cdrom_interface` - CD-ROM interface.  Defaults to `null`, using
+  the plugin default; the aarch64 file selects `virtio-scsi`.
+* `qemu_cpu_model` - CPU model.  Defaults to `null`, using the plugin
+  default; the aarch64 file selects `host`.
 * `qemu_disk_name` - Disk name for QEMU box.  Default value is `sd0`.
 * `qemu_display` - Value for `-display` option for QEMU.  Default value
-  is an empty string.
+  is an empty string; the aarch64 file selects `cocoa`.
+* `qemu_efi_boot` - Enable UEFI boot.  Defaults to `false`; the aarch64
+  file sets this to `true`.
+* `qemu_efi_firmware_code` - UEFI firmware code path.  Defaults to
+  `null`; the aarch64 file selects
+  `/opt/homebrew/share/qemu/edk2-aarch64-code.fd`.
+* `qemu_efi_firmware_vars` - UEFI variable-store template path.  Defaults
+  to `null`; the aarch64 file selects
+  `/opt/homebrew/share/qemu/edk2-arm-vars.fd`.
 * `qemu_ipv4_prefer` - Prefer IPv4 over IPv6 for QEMU and UTM box.
   Default value is `YES`.
+* `qemu_machine_type` - Machine type.  Defaults to `pc`; the aarch64
+  file selects `virt`.
 * `qemu_use_default_display` - Do not pass `-display` option to QEMU if
   `true`.  Default value is `true`.
 * `ssh_password` - SSH password for `ssh_user` during build time.
