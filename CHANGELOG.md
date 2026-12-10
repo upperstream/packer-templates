@@ -148,6 +148,11 @@
       Mark VMware and ESXi builds as no longer tested.
     * Add `extraction_wait` to all four variants to allow extra time for
       distribution-set extraction on slower machines.
+  * [Ubuntu 24.04](ubuntu/ubuntu-24.04/README.md): Upgrade all four
+    variants to Ubuntu 24.04.5 LTS (#331), with box version
+    `2404.5.20260910` and updated amd64 and arm64 server installation
+    media and checksum manifests.  Update release listings and box
+    filename examples, and correct the documented LXQt template name.
 * Fixed
   * [Debian 12](debian/debian-12/README.md): Use `bookworm` rather than
     `stable` for the Hyper-V installation repository in all four

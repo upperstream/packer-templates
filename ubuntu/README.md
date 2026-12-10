@@ -9,11 +9,11 @@ Templates support amd64 and arm64 unless otherwise noted.
   * Ubuntu 26.04 LTS + X.org + dwm + suckless tools
   * Ubuntu 26.04 LTS + LXQt
   * Ubuntu 26.04 LTS + Xfce
-* [ubuntu-24.04](ubuntu-24.04/README.md) - templates for Ubuntu 24.04.4
-  * Ubuntu Server 24.04.4 LTS
-  * Ubuntu 24.04.4 LTS + X.org + dwm + suckless tools
-  * Ubuntu 24.04.4 LTS + LXQt
-  * Ubuntu 24.04.4 LTS + Xfce
+* [ubuntu-24.04](ubuntu-24.04/README.md) - templates for Ubuntu 24.04.5
+  * Ubuntu Server 24.04.5 LTS
+  * Ubuntu 24.04.5 LTS + X.org + dwm + suckless tools
+  * Ubuntu 24.04.5 LTS + LXQt
+  * Ubuntu 24.04.5 LTS + Xfce
 * [ubuntu-22.04](ubuntu-22.04/README.md) - templates for Ubuntu 22.04.3
   * Ubuntu Server 22.04.3 LTS
   * Ubuntu 22.04.3 LTS + X.org + dwm + suckless tools
