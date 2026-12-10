@@ -188,10 +188,34 @@ variable "release" {
   default = "release"
 }
 
+variable "qemu_accelerator" {
+  type        = string
+  default     = "kvm"
+  description = "QEMU accelerator, such as kvm, hvf or tcg."
+}
+
+variable "qemu_binary" {
+  type        = string
+  default     = "qemu-system-x86_64"
+  description = "QEMU system emulator executable."
+}
+
 variable "qemu_boot_mode" {
   type        = string
   default     = "efi"
   description = "`bios` or `efi` for QEMU box."
+}
+
+variable "qemu_cdrom_interface" {
+  type        = string
+  default     = null
+  description = "QEMU CD-ROM interface; null uses the plugin default."
+}
+
+variable "qemu_cpu_model" {
+  type        = string
+  default     = null
+  description = "QEMU CPU model; null uses the plugin default."
 }
 
 variable "qemu_display" {
@@ -200,10 +224,40 @@ variable "qemu_display" {
   description = "Display name for QEMU box."
 }
 
+variable "qemu_efi_boot" {
+  type        = bool
+  default     = false
+  description = "Boot QEMU with UEFI firmware."
+}
+
+variable "qemu_efi_firmware_code" {
+  type        = string
+  default     = null
+  description = "Path to QEMU UEFI firmware code; null uses the plugin default."
+}
+
+variable "qemu_efi_firmware_vars" {
+  type        = string
+  default     = null
+  description = "Path to the QEMU UEFI variable-store template."
+}
+
+variable "qemu_machine_type" {
+  type        = string
+  default     = "pc"
+  description = "QEMU machine type."
+}
+
 variable "qemu_use_default_display" {
   type        = bool
   default     = true
   description = "Use the default display for QEMU box if true."
+}
+
+variable "qemuargs" {
+  type        = list(list(string))
+  default     = []
+  description = "Additional QEMU arguments, grouped by option."
 }
 
 variable "ssh_password" {
@@ -420,15 +474,20 @@ source "parallels-iso" "default" {
 }
 
 source "qemu" "default" {
-  accelerator    = "kvm"
-  boot_command   = split("\n", format(join("\n", local.boot_command), local.boot_command_edit[var.qemu_boot_mode], var.boot_command_prefix, local.boot_command_exec[var.qemu_boot_mode]))
-  boot_wait      = var.boot_wait
-  cpus           = var.num_cpus
-  disk_interface = "virtio"
-  disk_size      = var.disk_size
-  display        = var.qemu_display
-  format         = "qcow2"
-  headless       = var.headless
+  accelerator       = var.qemu_accelerator
+  boot_command      = split("\n", format(join("\n", local.boot_command), local.boot_command_edit[var.qemu_boot_mode], var.boot_command_prefix, local.boot_command_exec[var.qemu_boot_mode]))
+  boot_wait         = var.boot_wait
+  cdrom_interface   = var.qemu_cdrom_interface
+  cpu_model         = var.qemu_cpu_model
+  cpus              = var.num_cpus
+  disk_interface    = "virtio"
+  disk_size         = var.disk_size
+  display           = var.qemu_display
+  efi_boot          = var.qemu_efi_boot
+  efi_firmware_code = var.qemu_efi_firmware_code
+  efi_firmware_vars = var.qemu_efi_firmware_vars
+  format            = "qcow2"
+  headless          = var.headless
   http_content = {
     # Preserve single-interface DHCP for the existing builders.
     "/user-data" = templatefile("${path.root}/http/user-data.pkrtpl", {
@@ -443,9 +502,12 @@ source "qemu" "default" {
   }
   iso_checksum        = var.iso_checksum
   iso_urls            = local.iso_urls
+  machine_type        = var.qemu_machine_type
   memory              = var.mem_size
   net_device          = "virtio-net"
   output_directory    = "output/${local.vm_name}-v${var.box_version}-${var.cpu}-qemu"
+  qemuargs            = var.qemuargs
+  qemu_binary         = var.qemu_binary
   shutdown_command    = "echo ${var.vagrant_password} | sudo -S /sbin/shutdown -h now"
   ssh_password        = var.ssh_password
   ssh_port            = 22

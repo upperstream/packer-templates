@@ -3,11 +3,19 @@
 ## [Unreleased][]
 
 * Added
-  * [Ubuntu 24.04](ubuntu/ubuntu-24.04/README.md): Add UTM support for
-    Apple Silicon Macs to the minimal, dwm, LXQt and Xfce variants,
-    with UEFI boot, dual-interface DHCP, QEMU guest-agent provisioning
-    and arm64 Vagrant packaging.  Document prerequisites, build and
-    import commands, output names and optional VM registration.
+  * [Ubuntu 24.04](ubuntu/ubuntu-24.04/README.md):
+    * Add QEMU support for Apple Silicon Macs to the minimal, dwm, LXQt
+      and Xfce variants, with configurable emulator, acceleration, CPU,
+      machine, firmware and device settings.  Use HVF, UEFI, VirtIO
+      graphics and USB input in the arm64 variable file, preserving
+      amd64 QEMU defaults.
+      Document macOS builds and libvirt-format boxes for Vagrant's QEMU
+      provider.
+    * Add UTM support for Apple Silicon Macs to the minimal, dwm, LXQt
+      and Xfce variants, with UEFI boot, dual-interface DHCP, QEMU guest-
+      agent provisioning and arm64 Vagrant packaging.  Document
+      prerequisites, build and import commands, output names and
+      optional VM registration.
   * [Alpine 3.24](alpine/alpine-3.24/README.md): Add minimal, Docker,
     dwm and Xfce templates for Alpine Linux 3.24.4 (#319), with box
     version `324.4.20261105`, standard and virt media for x86_64, x86

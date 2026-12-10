@@ -10,7 +10,8 @@ arm64).
 * [VirtualBox][] v7.0+
 * [VMware][] Workstation v17.0+ / VMware Fusion v13.0+
 * [ESXi][] (vSphere Hypervisor) v7.0+
-* [QEMU][] version 4.2+ / [libvirt][] 6.0+
+* [QEMU][] version 10.0+ / [libvirt][] 6.0+ on Linux, or Homebrew QEMU
+  on an Apple Silicon Mac
 * [Hyper-V][] on Windows 10
 * [Parallels][] Desktop 18+
 * [UTM][] on an Apple Silicon Mac, with the `vagrant-utm` plugin
@@ -106,7 +107,9 @@ feature by adding `-var esxi_vnc_over_websocket=false` parameter:
 
     packer build -only=vmware-iso.esxi -var esxi-vnc-over-websocket=false ubuntu-24.04-minimal.pkr.hcl
 
-### QEMU/libvirt
+### QEMU
+
+#### Linux with KVM/libvirt
 
 From the terminal, invoke the following command for Libvirt provider:
 
@@ -125,7 +128,55 @@ to your box list by the following command:
 In the `output` directory you will also find a VM image that can be
 directly imported to QEMU.
 
-QEMU build intends to create amd64 box on amd64 Linux host.
+The default QEMU settings create an amd64 box on an amd64 Linux host
+with KVM acceleration.
+
+#### Apple Silicon with HVF
+
+Install QEMU on macOS using Homebrew:
+
+    brew install qemu
+
+Use the arm64 variable file to select the AArch64 emulator, HVF
+hardware acceleration, the `virt` machine, the host CPU and UEFI
+firmware.  It also configures a Cocoa display, VirtIO graphics, USB
+keyboard and tablet input, and a VirtIO SCSI CD-ROM:
+
+    packer build -only=qemu.default \
+      -var-file=vars-ubuntu-24.04-arm64.pkrvars.hcl \
+      ubuntu-24.04-minimal.pkr.hcl
+
+The firmware defaults are
+`/opt/homebrew/share/qemu/edk2-aarch64-code.fd` and
+`/opt/homebrew/share/qemu/edk2-arm-vars.fd`.  Override
+`qemu_efi_firmware_code` and `qemu_efi_firmware_vars` if your QEMU
+installation uses different paths.  Packer copies the variable-store
+template into the output directory rather than modifying the original.
+Use `-var headless=true` to build without the Cocoa window.
+If keystrokes arrive before the GRUB menu on a slower host, increase
+the boot delay with `-var boot_wait=30s`.
+
+The resulting box is named
+`Ubuntu-24.04-minimal-v2404.5.20260910-arm64-libvirt.box`.  The
+`libvirt` suffix describes the box format, not a requirement to run a
+libvirt daemon on macOS.  The `vagrant-qemu` provider accepts this
+format directly:
+
+    vagrant plugin install vagrant-qemu
+    box=Ubuntu-24.04-minimal-v2404.5.20260910
+    vagrant box add "$box-arm64-libvirt.box" --name "$box" --provider libvirt
+    vagrant init "$box"
+    vagrant up --provider qemu
+
+The retained QCOW2 disk is also available at
+`output/Ubuntu-24.04-minimal-v2404.5.20260910-arm64-qemu/Ubuntu-24.04-minimal`.
+
+The Vagrant QEMU provider defaults to headless operation; for a
+graphical desktop, set its `other_default` arguments to
+`["-parallel", "none", "-monitor", "none", "-display", "cocoa", "-vga", "none"]`
+and include `virtio-gpu-pci`, `qemu-xhci`, `usb-kbd` and `usb-tablet`
+devices in its `extra_qemu_args`.  These runtime settings are separate
+from Packer's `qemuargs`.
 
 ### Hyper-V
 
@@ -257,11 +308,35 @@ or `-var-file` command line options to `packer`:
 * `num_cpus` - The number of virtual CPUs.  Defaults to 2.
 * `parallels_boot_mode` - Boot mode for Parallels box.  Defaults to
   `efi`.
-* `qemu_boot_mode` - Boot mode for QEMU box.  Defaults to `efi`.
+* `qemu_accelerator` - QEMU accelerator.  Defaults to `kvm`; the arm64
+  variable file selects `hvf` for macOS.
+* `qemu_binary` - QEMU executable.  Defaults to `qemu-system-x86_64`;
+  the arm64 variable file selects `qemu-system-aarch64`.
+* `qemu_boot_mode` - Installer boot keystrokes, `bios` or `efi`.
+  Defaults to `efi`.  This does not enable UEFI firmware by itself.
+* `qemu_cdrom_interface` - CD-ROM interface.  Defaults to the plugin's
+  choice; the arm64 variable file selects `virtio-scsi`.
+* `qemu_cpu_model` - CPU model.  Defaults to the plugin's choice;
+  the arm64 variable file selects `host` for HVF.
 * `qemu_display` - What QEMU `-display` option to use.  Defaults to an
-  empty string.
+  empty string; the arm64 variable file selects `cocoa`.
+* `qemu_efi_boot` - Enable UEFI firmware.  Defaults to `false` to
+  preserve the existing amd64 build; the arm64 variable file enables
+  it.  Use `qemu_boot_mode=efi` for UEFI installer keystrokes.
+* `qemu_efi_firmware_code` - UEFI firmware code path.  Defaults to the
+  plugin's choice; the arm64 variable file uses Homebrew's
+  `edk2-aarch64-code.fd`.
+* `qemu_efi_firmware_vars` - UEFI variable-store template path.
+  Defaults to unset; the arm64 variable file uses Homebrew's
+  `edk2-arm-vars.fd`.
+* `qemu_machine_type` - Machine type.  Defaults to `pc`; the arm64
+  variable file selects `virt`.
 * `qemu_use_default_display` - Determines to pass a `-display` option
-  to QEMU or not.  Defaults to `false`.
+  to QEMU or not.  Defaults to `true`.  An explicit `qemu_display`
+  takes precedence unless `headless` is enabled.
+* `qemuargs` - Additional QEMU arguments as a list of option lists.
+  Defaults to `[]`.  The arm64 variable file adds graphics, USB input
+  and a SCSI CD-ROM attached to the plugin's `cdrom0` drive.
 * `utm_keep_registered` - Keep the VM registered with UTM after build
   completion.  Defaults to `false`.
 * `vagrant_password` - Password for `vagrant_username`.  Defaults to
