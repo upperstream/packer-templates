@@ -31,8 +31,10 @@ autoinstall:
   network:
     network:
       ethernets:
-        eth0:
+%{ for interface in network_interfaces ~}
+        ${interface}:
           dhcp4: true
+%{ endfor ~}
       version: 2
   ssh:
     install-server: true

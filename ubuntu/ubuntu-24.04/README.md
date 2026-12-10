@@ -13,6 +13,7 @@ arm64).
 * [QEMU][] version 4.2+ / [libvirt][] 6.0+
 * [Hyper-V][] on Windows 10
 * [Parallels][] Desktop 18+
+* [UTM][] on an Apple Silicon Mac, with the `vagrant-utm` plugin
 
 [ESXi]: http://www.vmware.com/products/vsphere-hypervisor
   "Free VMware vSphere Hypervisor, Free Virtualization (ESXi)"
@@ -24,6 +25,7 @@ arm64).
 [Parallels]: https://www.parallels.com/products/desktop/
   "Run Windows on Mac - Parallels Desktop 18 Virtual Machine for Mac"
 [QEMU]: https://www.qemu.org/ "QEMU"
+[UTM]: https://mac.getutm.app/ "UTM | Virtual machines for Mac"
 [Vagrant]: https://www.vagrantup.com/ "Vagrant"
 [VirtualBox]: https://www.virtualbox.org/ "Oracle VM VirtualBox"
 [VMware]: http://www.vmware.com/
@@ -33,6 +35,7 @@ arm64).
 ## Provisioned software tools
 
 * VirtualBox Guest Additions, [open-vm-tools][], or Parallels Tools
+* QEMU guest agent for UTM builds
 * sshd
 * sudo
 * `vagrant` user and its insecure public key
@@ -161,6 +164,33 @@ to your box list by the following command:
 
 Parallels build intends to create arm64 box on Apple Silicon Mac host.
 
+### UTM
+
+On an Apple Silicon Mac, use the existing arm64 variable file:
+
+    packer build -only=utm-iso.default \
+      -var-file=vars-ubuntu-24.04-arm64.pkrvars.hcl \
+      ubuntu-24.04-minimal.pkr.hcl
+
+The resulting box is named
+`Ubuntu-24.04-minimal-v2404.5.20260910-arm64-utm.box`.  Add it to
+Vagrant and start a VM with the UTM provider:
+
+    box=Ubuntu-24.04-minimal-v2404.5.20260910
+    vagrant box add "$box-arm64-utm.box" --name "$box" --provider utm
+    vagrant init "$box"
+    vagrant up --provider utm
+
+UTM uses the QEMU backend with hardware virtualisation, UEFI boot
+and VirtIO graphics.  The installer configures both `eth0` and `eth1`
+with DHCP for UTM's emulated and shared networks; other builders
+continue to configure only `eth0`.  UTM builds install the QEMU guest
+agent and use the UTM-specific Vagrant packager.
+W
+The VM is unregistered from UTM after the build by default.  Set
+`-var utm_keep_registered=true` to keep it registered.  Builds use
+the UTM GUI and do not use the `headless` setting.
+
 ## Variants
 
 * `ubuntu-24.04-minimal.pkr.hcl` - Ubuntu Server 24.04.5 LTS
@@ -232,6 +262,8 @@ or `-var-file` command line options to `packer`:
   empty string.
 * `qemu_use_default_display` - Determines to pass a `-display` option
   to QEMU or not.  Defaults to `false`.
+* `utm_keep_registered` - Keep the VM registered with UTM after build
+  completion.  Defaults to `false`.
 * `vagrant_password` - Password for `vagrant_username`.  Defaults to
   `vagrant`.
 * `vagrant_ssh_public_key` - SSH public key for Vagrant user.  Defaults

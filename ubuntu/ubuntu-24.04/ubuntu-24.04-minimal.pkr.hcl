@@ -13,6 +13,10 @@ packer {
       source  = "github.com/hashicorp/qemu"
       version = ">= 1.1.3"
     }
+    utm = {
+      source  = "github.com/naveenrajm7/utm"
+      version = ">= 4.0.0"
+    }
     vagrant = {
       source  = "github.com/hashicorp/vagrant"
       version = ">= 1.1.5"
@@ -40,7 +44,7 @@ variable "boot_command_prefix" {
 
 variable "boot_wait" {
   type        = string
-  default     = "4s"
+  default     = "10s"
   description = "Override `boot_wait` default setting, which is 10s."
 }
 
@@ -221,6 +225,12 @@ variable "ssh_username" {
   description = "SSH username to connect this box being created."
 }
 
+variable "utm_keep_registered" {
+  type        = bool
+  default     = false
+  description = "Keep the VM registered with UTM after build completion."
+}
+
 variable "vagrant_password" {
   type        = string
   default     = "vagrant"
@@ -351,7 +361,9 @@ source "hyperv-iso" "default" {
   guest_additions_mode = "disable"
   headless             = var.headless
   http_content = {
+    # Preserve single-interface DHCP for the existing builders.
     "/user-data" = templatefile("${path.root}/http/user-data.pkrtpl", {
+      network_interfaces = ["eth0"]
       identity = {
         "username" = var.vagrant_username
         "password" = bcrypt(var.vagrant_password)
@@ -382,7 +394,9 @@ source "parallels-iso" "default" {
   disk_size     = var.disk_size
   guest_os_type = "ubuntu"
   http_content = {
+    # Preserve single-interface DHCP for the existing builders.
     "/user-data" = templatefile("${path.root}/http/user-data.pkrtpl", {
+      network_interfaces = ["eth0"]
       identity = {
         "username" = var.vagrant_username
         "password" = bcrypt(var.vagrant_password)
@@ -416,7 +430,9 @@ source "qemu" "default" {
   format         = "qcow2"
   headless       = var.headless
   http_content = {
+    # Preserve single-interface DHCP for the existing builders.
     "/user-data" = templatefile("${path.root}/http/user-data.pkrtpl", {
+      network_interfaces = ["eth0"]
       identity = {
         "username" = var.vagrant_username
         "password" = bcrypt(var.vagrant_password)
@@ -439,6 +455,45 @@ source "qemu" "default" {
   vm_name             = local.vm_name
 }
 
+source "utm-iso" "default" {
+  boot_command          = split("\n", format(join("\n", local.boot_command), local.boot_command_edit["efi"], var.boot_command_prefix, local.boot_command_exec["efi"]))
+  boot_nopause          = true
+  boot_wait             = var.boot_wait
+  cpus                  = var.num_cpus
+  display_hardware_type = "virtio-gpu-pci"
+  display_nopause       = true
+  disk_size             = var.disk_size
+  export_nopause        = true
+  guest_additions_mode  = "disable"
+  http_content = {
+    "/user-data" = templatefile("${path.root}/http/user-data.pkrtpl", {
+      identity = {
+        "username" = var.vagrant_username
+        "password" = bcrypt(var.vagrant_password)
+      }
+      additional_command_lines = []
+      network_interfaces       = ["eth0", "eth1"]
+    })
+    "/meta-data" = file("${path.root}/http/meta-data")
+  }
+  hypervisor       = true
+  iso_checksum     = var.iso_checksum
+  iso_urls         = local.iso_urls
+  keep_registered  = var.utm_keep_registered
+  memory           = var.mem_size
+  output_directory = "output/${local.vm_name}-v${var.box_version}-${var.cpu}-utm"
+  shutdown_command = "echo ${var.vagrant_password} | sudo -S /sbin/shutdown -h now"
+  ssh_password     = var.ssh_password
+  ssh_port         = 22
+  ssh_timeout      = var.ssh_timeout
+  ssh_username     = var.ssh_username
+  uefi_boot        = true
+  vm_arch          = var.cpu == "arm64" ? "aarch64" : "x86_64"
+  vm_backend       = "qemu"
+  vm_icon          = "ubuntu"
+  vm_name          = local.vm_name
+}
+
 source "virtualbox-iso" "default" {
   boot_command         = split("\n", format(join("\n", local.boot_command), local.boot_command_edit[var.virtualbox_boot_mode], var.boot_command_prefix, local.boot_command_exec[var.virtualbox_boot_mode]))
   boot_wait            = var.boot_wait
@@ -448,7 +503,9 @@ source "virtualbox-iso" "default" {
   guest_os_type        = "Ubuntu22_LTS_64"
   headless             = var.headless
   http_content = {
+    # Preserve single-interface DHCP for the existing builders.
     "/user-data" = templatefile("${path.root}/http/user-data.pkrtpl", {
+      network_interfaces = ["eth0"]
       identity = {
         "username" = var.vagrant_username
         "password" = bcrypt(var.vagrant_password)
@@ -485,7 +542,9 @@ source "vmware-iso" "default" {
   guest_os_type      = var.vmware_guest_os_type
   headless           = var.headless
   http_content = {
+    # Preserve single-interface DHCP for the existing builders.
     "/user-data" = templatefile("${path.root}/http/user-data.pkrtpl", {
+      network_interfaces = ["eth0"]
       identity = {
         "username" = var.vagrant_username
         "password" = bcrypt(var.vagrant_password)
@@ -527,7 +586,9 @@ source "vmware-iso" "esxi" {
   guest_os_type = var.esxi_guest_os_type
   headless      = var.headless
   http_content = {
+    # Preserve single-interface DHCP for the existing builders.
     "/user-data" = templatefile("${path.root}/http/user-data.pkrtpl", {
+      network_interfaces = ["eth0"]
       identity = {
         "username" = var.vagrant_username
         "password" = bcrypt(var.vagrant_password)
@@ -573,6 +634,7 @@ build {
     "source.hyperv-iso.default",
     "source.parallels-iso.default",
     "source.qemu.default",
+    "source.utm-iso.default",
     "source.virtualbox-iso.default",
     "source.vmware-iso.default",
     "source.vmware-iso.esxi"
@@ -635,6 +697,15 @@ build {
   }
 
   provisioner "shell" {
+    environment_vars = [
+      "DEBIAN_FRONTEND=noninteractive"
+    ]
+    execute_command = "echo '${var.vagrant_password}' | {{ .Vars }} sudo -E -S sh -ex '{{ .Path }}'"
+    only            = ["utm-iso.default"]
+    script          = "../provisioners/qemu.sh"
+  }
+
+  provisioner "shell" {
     execute_command = "echo '${var.vagrant_password}' | {{ .Vars }} sudo -E -S sh -ex '{{ .Path }}'"
     except = [
       "vmware-iso.esxi"
@@ -654,6 +725,7 @@ build {
     compression_level = 9
     except = [
       "qemu.default",
+      "utm-iso.default",
       "vmware-iso.esxi"
     ]
     output               = "./${local.vm_name}-v${var.box_version}-${var.cpu}-{{ .Provider }}.box"
@@ -664,6 +736,14 @@ build {
     keep_input_artifact  = true
     compression_level    = 9
     only                 = ["qemu.default"]
+    output               = "./${local.vm_name}-v${var.box_version}-${var.cpu}-{{ .Provider }}.box"
+    vagrantfile_template = "../vagrantfiles/Vagrantfile.ubuntu"
+  }
+
+  post-processor "utm-vagrant" {
+    architecture         = var.cpu
+    compression_level    = 9
+    only                 = ["utm-iso.default"]
     output               = "./${local.vm_name}-v${var.box_version}-${var.cpu}-{{ .Provider }}.box"
     vagrantfile_template = "../vagrantfiles/Vagrantfile.ubuntu"
   }
