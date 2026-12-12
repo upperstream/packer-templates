@@ -3,6 +3,13 @@
 ## [Unreleased][]
 
 * Added
+  * [Ubuntu 26.04](ubuntu/ubuntu-26.04/README.md): Add QEMU support for
+    Apple Silicon Macs to the minimal, dwm, LXQt and Xfce variants.
+    Make the emulator, acceleration, CPU, machine, firmware and device
+    settings configurable, preserving existing amd64 defaults.  Select
+    HVF, UEFI, VirtIO graphics, USB input and a VirtIO SCSI CD-ROM in
+    the arm64 variable file.  Document macOS builds and libvirt-format
+    boxes for Vagrant's QEMU provider.
   * [Ubuntu 24.04](ubuntu/ubuntu-24.04/README.md):
     * Add QEMU support for Apple Silicon Macs to the minimal, dwm, LXQt
       and Xfce variants, with configurable emulator, acceleration, CPU,
