@@ -42,6 +42,13 @@
   * [Tiny Core Linux](tinycorelinux/README.md): Add templates for [Tiny
     Core Linux v17.1](tinycorelinux/tinycorelinux-17/README.md) (#325).
 * Changed
+  * [Ubuntu 26.04](ubuntu/ubuntu-26.04/README.md): Upgrade all four
+    variants to Ubuntu 26.04.1 LTS (#330), with box version
+    `2604.1.20260827` and updated amd64 and arm64 server installation
+    media and checksum manifests.  Update VM names, box filenames and
+    release documentation.  Fix the shared Ubuntu QEMU guest-agent
+    provisioner to defer startup when its host-provided VirtIO port is
+    absent, allowing QEMU and UTM builds to finish without that channel.
   * [README.md](README.md): Rename the `Contributing` section to
     `Contributing with AI Agents`, broaden its scope to any agent work
     in the repo, and drop the commit attribution skill footnote.

@@ -1,7 +1,11 @@
-# Packer templates for Ubuntu 26.04 LTS
+# Packer templates for Ubuntu 26.04.1 LTS
 
-Templates to create Vagrant boxes for Ubuntu 26.04 LTS (amd64 and
-arm64).
+Templates to create Vagrant boxes for Ubuntu 26.04.1 LTS (amd64 and
+arm64).  The box version is `2604.1.20260827`, based on the
+[Ubuntu 26.04.1 release][] of 27 August 2026.
+
+[Ubuntu 26.04.1 release]:
+  https://discourse.ubuntu.com/t/ubuntu-26-04-1-lts-released/86808
 
 ## Prerequisites
 
@@ -49,14 +53,14 @@ From the terminal, invoke the following command for VirtualBox provider:
     packer build -only=virtualbox-iso.default ubuntu-26.04-minimal.pkr.hcl
 
 You will find a vagrant box file named
-`Ubuntu-26.04-minimal-v2604.0.20260423-amd64-virtualbox.box` in the
+`Ubuntu-26.04.1-minimal-v2604.1.20260827-amd64-virtualbox.box` in the
 same directory after the command has succeeded.
 
-Then you can add the box named `Ubuntu-26.04-minimal-v2604.0.20260423`
+Then you can add the box named `Ubuntu-26.04.1-minimal-v2604.1.20260827`
 to your box list by the following command:
 
-    vagrant box add Ubuntu-26.04-minimal-v2604.0.20260423-amd64-virtualbox.box \
-      --name Ubuntu-26.04-minimal-v2604.0.20260423 --provider virtualbox
+    vagrant box add Ubuntu-26.04.1-minimal-v2604.1.20260827-amd64-virtualbox.box \
+      --name Ubuntu-26.04.1-minimal-v2604.1.20260827 --provider virtualbox
 
 VirtualBox build intends to create amd64 box on amd64 host.
 
@@ -67,14 +71,14 @@ From the terminal, invoke the following command for VMware provider:
     packer build -only=vmware-iso.default ubuntu-26.04-minimal.pkr.hcl
 
 You will find a vagrant box file named
-`Ubuntu-26.04-minimal-v2604.0.20260423-amd64-vmware.box` in the same
+`Ubuntu-26.04.1-minimal-v2604.1.20260827-amd64-vmware.box` in the same
 directory after the command has succeeded.
 
-Then you can add the box named `Ubuntu-26.04-minimal-v2604.0.20260423`
+Then you can add the box named `Ubuntu-26.04.1-minimal-v2604.1.20260827`
 to your box list by the following command:
 
-    vagrant box add Ubuntu-26.04-minimal-v2604.0.20260423-amd64-vmware.box \
-      --name Ubuntu-26.04-minimal-v2604.0.20260423 --provider vmware_desktop
+    vagrant box add Ubuntu-26.04.1-minimal-v2604.1.20260827-amd64-vmware.box \
+      --name Ubuntu-26.04.1-minimal-v2604.1.20260827 --provider vmware_desktop
 
 VMware build intends to create amd64 box on amd64 host using VMware
 Workstation, or create arm64 box on Apple Silicon Mac host using
@@ -110,17 +114,21 @@ From the terminal, invoke the following command for Libvirt provider:
     packer build -only=qemu.default ubuntu-26.04-minimal.pkr.hcl
 
 You will find a vagrant box file named
-`Ubuntu-26.04-minimal-v2604.0.20260423-amd64-libvirt.box` in the same
+`Ubuntu-26.04.1-minimal-v2604.1.20260827-amd64-libvirt.box` in the same
 directory after the command has succeeded.
 
-Then you can add the box named `Ubuntu-26.04-minimal-v2604.0.20260423`
+Then you can add the box named `Ubuntu-26.04.1-minimal-v2604.1.20260827`
 to your box list by the following command:
 
-    vagrant box add Ubuntu-26.04-minimal-v2604.0.20260423-amd64-libvirt.box \
-      --name Ubuntu-26.04-minimal-v2604.0.20260423 --provider libvirt
+    vagrant box add Ubuntu-26.04.1-minimal-v2604.1.20260827-amd64-libvirt.box \
+      --name Ubuntu-26.04.1-minimal-v2604.1.20260827 --provider libvirt
 
 In the `output` directory you will also find a VM image that can be
 directly imported to QEMU.
+
+The guest agent starts during provisioning only if QEMU provides its
+VirtIO channel.  Otherwise, udev starts it when the runtime host
+provides the channel; see [QEMU guest agent](../README.md#qemu-guest-agent).
 
 QEMU build intends to create amd64 box on amd64 Linux host.
 
@@ -131,14 +139,14 @@ From the terminal, invoke the following command for Hyper-V provider:
     packer build -only=hyperv-iso.default ubuntu-26.04-minimal.pkr.hcl
 
 You will find a vagrant box file named
-`Ubuntu-26.04-minimal-v2604.0.20260423-amd64-hyperv.box` in the same
+`Ubuntu-26.04.1-minimal-v2604.1.20260827-amd64-hyperv.box` in the same
 directory after the command has succeeded.
 
-Then you can add the box named `Ubuntu-26.04-minimal-v2604.0.20260423`
+Then you can add the box named `Ubuntu-26.04.1-minimal-v2604.1.20260827`
 to your box list by the following command:
 
-    vagrant box add Ubuntu-26.04-minimal-v2604.0.20260423-amd64-hyperv.box \
-      --name Ubuntu-26.04-minimal-v2604.0.20260423 --provider hyperv
+    vagrant box add Ubuntu-26.04.1-minimal-v2604.1.20260827-amd64-hyperv.box \
+      --name Ubuntu-26.04.1-minimal-v2604.1.20260827 --provider hyperv
 
 Hyper-V build intends to create amd64 box on Windows host.
 
@@ -150,24 +158,24 @@ From the terminal, invoke the following command for Parallels provider:
       -var-file vars-ubuntu-26.04-arm64.pkrvars.hcl ubuntu-26.04-minimal.pkr.hcl
 
 You will find a vagrant box file named
-`Ubuntu-26.04-minimal-v2604.0.20260423-arm64-parallels.box`
+`Ubuntu-26.04.1-minimal-v2604.1.20260827-arm64-parallels.box`
 in the same directory after the command has succeeded.
 
-Then you can add the box named `Ubuntu-26.04-minimal-v2604.0.20260423`
+Then you can add the box named `Ubuntu-26.04.1-minimal-v2604.1.20260827`
 to your box list by the following command:
 
-    vagrant box add Ubuntu-26.04-minimal-v2604.0.20260423-arm64-parallels.box \
-      --name Ubuntu-26.04-minimal-v2604.0.20260423 --provider parallels
+    vagrant box add Ubuntu-26.04.1-minimal-v2604.1.20260827-arm64-parallels.box \
+      --name Ubuntu-26.04.1-minimal-v2604.1.20260827 --provider parallels
 
 Parallels build intends to create arm64 box on Apple Silicon Mac host.
 
 ## Variants
 
-* `ubuntu-26.04-minimal.pkr.hcl` - Ubuntu Server 26.04 LTS
-* `ubuntu-26.04-dwm.pkr.hcl` - Ubuntu 26.04 LTS + [X.org][],
+* `ubuntu-26.04-minimal.pkr.hcl` - Ubuntu Server 26.04.1 LTS
+* `ubuntu-26.04-dwm.pkr.hcl` - Ubuntu 26.04.1 LTS + [X.org][],
   [dwm][], [suckless][] tools, [ARandR][], and [xrdp][].
-* `ubuntu-26.04-lxqt.pkr.hcl` - Ubuntu 26.04 LTS + [LXQt][]
-* `ubuntu-26.04-xfce.pkr.hcl` - Ubuntu 26.04 LTS + [Xfce][]
+* `ubuntu-26.04-lxqt.pkr.hcl` - Ubuntu 26.04.1 LTS + [LXQt][]
+* `ubuntu-26.04-xfce.pkr.hcl` - Ubuntu 26.04.1 LTS + [Xfce][]
 
 [ARandR]: https://christian.amsuess.com/tools/arandr/
     "ARandR: Another XRandR GUI"
@@ -181,10 +189,10 @@ Parallels build intends to create arm64 box on Apple Silicon Mac host.
 
 ## Installer ISO images
 
-While `ubuntu-26.04-*.pkr.hcl` templates use `ubuntu-26.04-live-server-amd64.iso`
-ISO image to create amd64 boxes by default, using `vars-ubuntu-26.04-arm64.pkrvars.hcl`
-creates arm64 boxes with `ubuntu-26.04-live-server-arm64.iso` ISO
-image:
+The `ubuntu-26.04-*.pkr.hcl` templates use
+`ubuntu-26.04.1-live-server-amd64.iso` to create amd64 boxes by
+default.  Using `vars-ubuntu-26.04-arm64.pkrvars.hcl` creates arm64
+boxes with `ubuntu-26.04.1-live-server-arm64.iso`:
 
     packer build -var-file=vars-ubuntu-26.04-arm64.pkrvars.hcl ubuntu-26.04-minimal.pkr.hcl
 

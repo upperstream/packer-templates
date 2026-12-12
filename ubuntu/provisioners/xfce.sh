@@ -4,6 +4,7 @@ set -e
 apt-get update
 apt-get -y install xfce4 xfce4-goodies lightdm lightdm-gtk-greeter
 
+mkdir -p /usr/share/X11/xorg.conf.d
 cat > /usr/share/X11/xorg.conf.d/20-server.conf <<EOF
 Section "Device"
 	Identifier "modeset"

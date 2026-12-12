@@ -4,11 +4,11 @@
 
 Templates support amd64 and arm64 unless otherwise noted.
 
-* [ubuntu-26.04](ubuntu-26.04/README.md) - templates for Ubuntu 26.04
-  * Ubuntu Server 26.04 LTS
-  * Ubuntu 26.04 LTS + X.org + dwm + suckless tools
-  * Ubuntu 26.04 LTS + LXQt
-  * Ubuntu 26.04 LTS + Xfce
+* [ubuntu-26.04](ubuntu-26.04/README.md) - templates for Ubuntu 26.04.1
+  * Ubuntu Server 26.04.1 LTS
+  * Ubuntu 26.04.1 LTS + X.org + dwm + suckless tools
+  * Ubuntu 26.04.1 LTS + LXQt
+  * Ubuntu 26.04.1 LTS + Xfce
 * [ubuntu-24.04](ubuntu-24.04/README.md) - templates for Ubuntu 24.04.5
   * Ubuntu Server 24.04.5 LTS
   * Ubuntu 24.04.5 LTS + X.org + dwm + suckless tools
@@ -19,6 +19,16 @@ Templates support amd64 and arm64 unless otherwise noted.
   * Ubuntu 22.04.3 LTS + X.org + dwm + suckless tools
   * Ubuntu 22.04.3 LTS + LXQt
   * Ubuntu 22.04.3 LTS + Xfce
+
+## QEMU guest agent
+
+The Ubuntu 24.04 and 26.04 QEMU and UTM templates install the QEMU
+guest agent.  Provisioning starts it only when the host supplies
+`/dev/virtio-ports/org.qemu.guest_agent.0`.  Without that port, startup
+is deferred to udev when a runtime host provides the guest-agent
+channel.  A missing build-time channel does not abort provisioning;
+installation errors and startup failures with the port present still
+fail the build.
 
 ## Outdated Ubuntu releases
 

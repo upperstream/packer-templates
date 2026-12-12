@@ -50,7 +50,7 @@ variable "boot_wait" {
 
 variable "box_version" {
   type        = string
-  default     = "2604.0.20260423"
+  default     = "2604.1.20260827"
   description = "Version number of this Vagrant box."
 }
 
@@ -138,13 +138,13 @@ variable "hyperv_switch_name" {
 
 variable "iso_checksum" {
   type        = string
-  default     = "file:https://releases.ubuntu.com/26.04/SHA256SUMS"
+  default     = "file:https://releases.ubuntu.com/26.04.1/SHA256SUMS"
   description = "SHA256 checksum of the install media."
 }
 
 variable "iso_name" {
   type        = string
-  default     = "ubuntu-26.04-live-server-amd64.iso"
+  default     = "ubuntu-26.04.1-live-server-amd64.iso"
   description = "File name of the install media."
 }
 
@@ -168,7 +168,7 @@ variable "num_cpus" {
 
 variable "os_version" {
   type    = string
-  default = "26.04"
+  default = "26.04.1"
 }
 
 variable "parallels_boot_mode" {
@@ -759,7 +759,7 @@ build {
       "vmware-iso.esxi"
     ]
     output               = "./${local.vm_name}-v${var.box_version}-${var.cpu}-{{ .Provider }}.box"
-    vagrantfile_template = "../vagrantfiles/Vagrantfile.ubuntu"
+    vagrantfile_template = "../vagrantfiles/Vagrantfile.ubuntu-2604"
   }
 
   post-processor "vagrant" {
@@ -767,7 +767,7 @@ build {
     compression_level    = 9
     only                 = ["qemu.default"]
     output               = "./${local.vm_name}-v${var.box_version}-${var.cpu}-{{ .Provider }}.box"
-    vagrantfile_template = "../vagrantfiles/Vagrantfile.ubuntu"
+    vagrantfile_template = "../vagrantfiles/Vagrantfile.ubuntu-2604"
   }
 
   post-processor "utm-vagrant" {
@@ -776,7 +776,7 @@ build {
       "utm-iso.default"
     ]
     output               = "./${local.vm_name}-v${var.box_version}-${var.cpu}-{{ .Provider }}.box"
-    vagrantfile_template = "../vagrantfiles/Vagrantfile.ubuntu"
+    vagrantfile_template = "../vagrantfiles/Vagrantfile.ubuntu-2604"
     architecture         = "arm64"
   }
 }

@@ -1,0 +1,19 @@
+Vagrant.configure("2") do |config|
+  config.vm.provider "vmware_desktop" do |vmware|
+    vmware.allowlist_verified = true
+  end
+
+  config.vm.provider "libvirt" do |libvirt|
+    libvirt.channel :type => 'unix',
+                    :target_name => 'org.qemu.guest_agent.0',
+                    :target_type => 'virtio'
+  end
+
+  config.vm.provider "qemu" do |qe|
+    qe.extra_qemu_args = [
+      "-chardev", "socket,path=/tmp/vagrant-qga-#{Process.pid}.sock,server=on,wait=off,id=qga0",
+      "-device", "virtio-serial",
+      "-device", "virtserialport,chardev=qga0,name=org.qemu.guest_agent.0"
+    ]
+  end
+end
