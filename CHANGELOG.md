@@ -3,6 +3,13 @@
 ## [Unreleased][]
 
 * Added
+  * [Debian 13](debian/debian-13/README.md): Add QEMU support for Apple
+    Silicon Macs to the minimal, Docker, dwm and desktop variants.
+    Make CPU, machine, UEFI firmware, CD-ROM and extra-device settings
+    configurable while preserving amd64 defaults.  Select HVF, Cocoa,
+    VirtIO graphics, USB input and a SCSI CD-ROM in all three arm64
+    variable files.  Document macOS builds and use of libvirt-format
+    boxes with Vagrant's QEMU provider.
   * [Ubuntu 26.04](ubuntu/ubuntu-26.04/README.md): Add QEMU support for
     Apple Silicon Macs to the minimal, dwm, LXQt and Xfce variants.
     Make the emulator, acceleration, CPU, machine, firmware and device

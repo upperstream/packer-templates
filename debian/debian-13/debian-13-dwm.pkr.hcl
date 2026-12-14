@@ -193,16 +193,58 @@ variable "qemu_boot_mode" {
   description = "`bios` or `efi` for QEMU box."
 }
 
+variable "qemu_cdrom_interface" {
+  type        = string
+  default     = null
+  description = "QEMU CD-ROM interface; null uses the plugin default."
+}
+
+variable "qemu_cpu_model" {
+  type        = string
+  default     = null
+  description = "QEMU CPU model; null uses the plugin default."
+}
+
 variable "qemu_display" {
   type        = string
   default     = ""
   description = "Display name for QEMU box."
 }
 
+variable "qemu_efi_boot" {
+  type        = bool
+  default     = false
+  description = "Boot QEMU with UEFI firmware."
+}
+
+variable "qemu_efi_firmware_code" {
+  type        = string
+  default     = null
+  description = "Path to QEMU UEFI firmware code; null uses the plugin default."
+}
+
+variable "qemu_efi_firmware_vars" {
+  type        = string
+  default     = null
+  description = "Path to the QEMU UEFI variable-store template."
+}
+
+variable "qemu_machine_type" {
+  type        = string
+  default     = "pc"
+  description = "QEMU machine type."
+}
+
 variable "qemu_use_default_display" {
   type        = bool
   default     = true
   description = "Use the default display for QEMU box if true."
+}
+
+variable "qemuargs" {
+  type        = list(list(string))
+  default     = []
+  description = "Additional QEMU arguments, grouped by option."
 }
 
 variable "root_password" {
@@ -459,14 +501,19 @@ source "qemu" "default" {
     local.boot_parameter_edit[var.qemu_boot_mode],
     local.boot_parameter_submit[var.qemu_boot_mode]
   ))
-  boot_wait        = var.boot_wait
-  cpus             = var.num_cpus
-  disk_compression = true
-  disk_interface   = "virtio"
-  disk_size        = var.disk_size
-  display          = var.qemu_display
-  format           = "qcow2"
-  headless         = var.headless
+  boot_wait         = var.boot_wait
+  cdrom_interface   = var.qemu_cdrom_interface
+  cpu_model         = var.qemu_cpu_model
+  cpus              = var.num_cpus
+  disk_compression  = true
+  disk_interface    = "virtio"
+  disk_size         = var.disk_size
+  display           = var.qemu_display
+  efi_boot          = var.qemu_efi_boot
+  efi_firmware_code = var.qemu_efi_firmware_code
+  efi_firmware_vars = var.qemu_efi_firmware_vars
+  format            = "qcow2"
+  headless          = var.headless
   http_content = {
     "/preseed.cfg" = templatefile("${path.root}/preseed.cfg.pkrtpl.hcl", {
       late_command = [
@@ -483,9 +530,11 @@ source "qemu" "default" {
   }
   iso_checksum        = var.iso_checksum
   iso_urls            = local.iso_urls
+  machine_type        = var.qemu_machine_type
   memory              = var.mem_size
   net_device          = "virtio-net"
   output_directory    = "output/${local.vm_name}-qemu"
+  qemuargs            = var.qemuargs
   qemu_binary         = var.qemu_binary
   shutdown_command    = "sudo /sbin/shutdown -h now"
   ssh_password        = var.ssh_pass

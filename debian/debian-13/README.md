@@ -13,7 +13,8 @@ variants pin `xrdp` to `0.10.1-3.1+deb13u2`.
 * [VirtualBox][] v7.2+
 * [VMware][] Workstation v17.0+ / VMware Fusion v13.0+
 * [ESXi][] (vSphere Hypervisor) v7.0+
-* [QEMU][] version 4.2+ / [libvirt][] 6.0+
+* [QEMU][] version 4.2+ / [libvirt][] 6.0+ on Linux, or Homebrew QEMU
+  on an Apple Silicon Mac; [vagrant-qemu][] for Vagrant usage on macOS
 * [Hyper-V][] on Windows 10
 * [Parallels][] Desktop 18+
 * [UTM][] on macOS, with [packer-plugin-utm][] v4.0.0+ and
@@ -27,6 +28,8 @@ variants pin `xrdp` to `0.10.1-3.1+deb13u2`.
 [Packer]: https://www.packer.io/ "Packer by HashiCorp"
 [Parallels]: https://www.parallels.com/ "Run Windows on Mac - Parallels Desktop"
 [QEMU]: https://www.qemu.org/ "QEMU"
+[vagrant-qemu]: https://github.com/ppggff/vagrant-qemu
+    "Vagrant provider for QEMU"
 [UTM]: https://mac.getutm.app/ "UTM"
 [packer-plugin-utm]: https://github.com/naveenrajm7/packer-plugin-utm
     "Packer plugin for UTM"
@@ -110,7 +113,9 @@ feature by adding `-var esxi_vnc_over_websocket=false` parameter:
 
     packer build -only=vmware-iso.esxi -var esxi-vnc-over-websocket=false debian-13-minimal.pkr.hcl
 
-### QEMU/libvirt
+### QEMU
+
+#### Linux with KVM/libvirt
 
 From the terminal, invoke the following command for Libvirt provider:
 
@@ -129,7 +134,59 @@ to your box list by the following command:
 In the `output` directory you will also find a VM image that can be
 directly imported to QEMU.
 
-QEMU build intends to create amd64 box on amd64 Linux host.
+The default QEMU settings create an amd64 box on an amd64 Linux host
+with KVM acceleration.
+
+#### Apple Silicon with HVF
+
+Install QEMU on macOS using Homebrew:
+
+    brew install qemu
+
+All four variants support native arm64 builds.  Each arm64 installer
+variable file selects the AArch64 emulator, HVF acceleration, the
+`virt` machine, the host CPU and UEFI firmware.  It also configures a
+Cocoa display, VirtIO graphics, USB keyboard and tablet input, and a
+VirtIO SCSI CD-ROM:
+
+    packer init debian-13-minimal.pkr.hcl
+    packer build -only=qemu.default \
+      -var-file=vars-debian-13-arm64-netinst.pkrvars.hcl \
+      debian-13-minimal.pkr.hcl
+
+Replace `minimal` in the template filename with `docker`, `dwm` or
+`desktop` to build another variant.  The arm64 mini and DVD variable
+files select the same QEMU settings with different installation media.
+
+The firmware defaults are
+`/opt/homebrew/share/qemu/edk2-aarch64-code.fd` and
+`/opt/homebrew/share/qemu/edk2-arm-vars.fd`.  Override
+`qemu_efi_firmware_code` and `qemu_efi_firmware_vars` if your QEMU
+installation uses different paths.  Packer copies the variable-store
+template into the output directory rather than modifying the original.
+Use `-var headless=true` to build without the Cocoa window.  Increase
+`boot_wait` if keystrokes arrive before the GRUB menu on a slower host.
+
+The resulting box is named
+`Debian-13-minimal-v13.7.20260912-arm64-libvirt.box`.  The `libvirt`
+suffix describes the box format, not a requirement to run a libvirt
+daemon on macOS.  The Vagrant QEMU provider accepts it directly:
+
+    vagrant plugin install vagrant-qemu
+    box=Debian-13-minimal-v13.7.20260912-arm64
+    vagrant box add "$box-libvirt.box" --name "$box" --provider libvirt
+    vagrant init "$box"
+    vagrant up --provider qemu
+
+The retained QCOW2 disk is also available at
+`output/Debian-13-minimal-v13.7.20260912-arm64-qemu/Debian-13-minimal-v13.7.20260912-arm64`.
+
+The Vagrant QEMU provider defaults to headless operation.  For a
+graphical desktop, set its `other_default` arguments to
+`["-parallel", "none", "-monitor", "none", "-display", "cocoa", "-vga", "none"]`
+and include `virtio-gpu-pci`, `qemu-xhci`, `usb-kbd` and `usb-tablet`
+devices in its `extra_qemu_args`.  These runtime settings are separate
+from Packer's `qemuargs`.
 
 ### Hyper-V
 
@@ -311,13 +368,35 @@ or `-var-file` command line options to `packer`:
 * `parallels_boot_mode` - Boot mode for Parallels VM, `bios` or `efi`.
   Defaults to `efi`.
 * `qemu_accelerator` - QEMU accelerator name for QEMU VM.  Defaults to
-  `kvm`.
-* `qemu_boot_mode` - Boot mode for QEMU VM, `bios` or `efi`.  Defaults
-  to `bios`.
+  `kvm`; arm64 variable files select `hvf`.
+* `qemu_binary` - QEMU system emulator.  Defaults to
+  `qemu-system-x86_64`; arm64 variable files select
+  `qemu-system-aarch64`.
+* `qemu_boot_mode` - Installer keystroke mode, `bios` or `efi`.
+  Defaults to `bios`; arm64 variable files select `efi`.  This does
+  not enable firmware; use `qemu_efi_boot` for UEFI boot.
+* `qemu_cdrom_interface` - CD-ROM interface.  Defaults to `null` to use
+  the plugin default; arm64 variable files select `virtio-scsi`.
+* `qemu_cpu_model` - CPU model.  Defaults to `null` to use the plugin
+  default; arm64 variable files select `host`.
 * `qemu_display` - What QEMU `-display` option to use.  Defaults to an
-  empty string.
+  empty string; arm64 variable files select `cocoa`.
+* `qemu_efi_boot` - Enable UEFI firmware.  Defaults to `false`; arm64
+  variable files select `true`.
+* `qemu_efi_firmware_code` - Path to UEFI firmware code.  Defaults to
+  `null` to use the plugin default.
+* `qemu_efi_firmware_vars` - Path to the UEFI variable-store template.
+  Defaults to `null` to use the plugin default.  Arm64 variable files
+  select the Homebrew firmware paths documented above.
+* `qemu_machine_type` - Machine type.  Defaults to `pc`; arm64 variable
+  files select `virt`.
 * `qemu_use_default_display` - Determines to pass a `-display` option
-  to QEMU or not.  Defaults to `false`.
+  to QEMU or not.  Defaults to `true`.  An explicit `qemu_display`
+  takes precedence unless `headless` is enabled.
+* `qemuargs` - Extra QEMU arguments, grouped by option.  Defaults to
+  an empty list.  Arm64 variable files configure graphics, USB input
+  and the SCSI CD-ROM.  Overriding `-device` replaces the plugin's
+  device list, so retain the CD-ROM controller and `drive=cdrom0`.
 * `root_password` - Password for `root` user.  Defaults to `vagrant`.
   Set `sensitive` attribute to `true` when you change this password.
 * `ssh_timeout` - SSH timeout to connect this box being created.
