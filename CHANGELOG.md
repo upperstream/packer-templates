@@ -111,6 +111,10 @@
       filenames, installation-media examples, build parameter defaults
       and the legacy ESXi command.
   * [Debian 13](debian/debian-13/README.md):
+    * Upgrade all four variants to Debian 13.8 (#333), with box version
+      `13.8.20261121` and updated amd64 and arm64 mini, netinst and DVD
+      installation media paths and checksums.  Retain available package
+      pins and update release documentation and box filename examples.
     * Upgrade templates to Debian 13.7 (#320), with box version
       `13.7.20260912` and updated amd64 and arm64 installation media
       paths and checksums.  Refresh the `docker.io` and `xrdp` package

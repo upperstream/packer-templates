@@ -40,7 +40,7 @@ variable "boot_wait" {
 
 variable "box_version" {
   type        = string
-  default     = "13.7.20260912"
+  default     = "13.8.20261121"
   description = "Version number of this Vagrant box."
 }
 
@@ -129,7 +129,7 @@ variable "install_from_dvd" {
 
 variable "iso_checksum" {
   type        = string
-  default     = "sha256:34e4af5d0aa0886a4b7338dce796b9bc27ef1e6dcf44cdcc4b22c100eb492388"
+  default     = "sha256:d69ef04351f88be12f06a226a5b798d561ad4fa317e4ec74f4cce6a621ff9b1e"
   description = "SHA256 checksum of the install media."
 }
 
@@ -141,7 +141,7 @@ variable "iso_name" {
 
 variable "iso_path" {
   type        = string
-  default     = "Debian13.7/main/installer-amd64/20250803+deb13u7/images/netboot"
+  default     = "Debian13.8/main/installer-amd64/20250803+deb13u8/images/netboot"
   description = "Relative path to search the install media."
 }
 
