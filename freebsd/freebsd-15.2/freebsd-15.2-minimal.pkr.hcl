@@ -58,7 +58,7 @@ variable "boot_wait" {
 
 variable "box_version" {
   type        = string
-  default     = "2.20261206"
+  default     = "15.2.20261215"
   description = "Version of the Vagrant box."
 }
 
@@ -149,13 +149,13 @@ variable "hyperv_switch_name" {
 
 variable "iso_checksum" {
   type        = string
-  default     = "file:https://download.freebsd.org/releases/ISO-IMAGES/15.2/CHECKSUM.SHA256-FreeBSD-15.2-RC2-amd64"
+  default     = "file:https://download.freebsd.org/releases/ISO-IMAGES/15.2/CHECKSUM.SHA256-FreeBSD-15.2-RELEASE-amd64"
   description = "SHA256 checksum of the install media."
 }
 
 variable "iso_name" {
   type        = string
-  default     = "FreeBSD-15.2-RC2-amd64-dvd1.iso"
+  default     = "FreeBSD-15.2-RELEASE-amd64-dvd1.iso"
   description = "File name of the install media."
 }
 
@@ -185,7 +185,7 @@ variable "open_vm_tools_version" {
 
 variable "os_version" {
   type        = string
-  default     = "15.2-RC2"
+  default     = "15.2-RELEASE"
   description = "OS version"
 }
 
@@ -349,7 +349,7 @@ variable "virtualbox_partition" {
 
 variable "vm_name" {
   type        = string
-  default     = "FreeBSD-15.2-RC"
+  default     = "FreeBSD-15.2-RELEASE"
   description = "VM name of the creating box."
 }
 

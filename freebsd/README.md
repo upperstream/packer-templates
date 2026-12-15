@@ -1,20 +1,14 @@
 # Packer templates for FreeBSD
 
-## Development FreeBSD releases
-
-The following templates feature ZFS root file system and support amd64
-and aarch64 architectures.  These pre-release images are for testing:
-
-* [freebsd-15.2](freebsd-15.2/README.md) - templates for FreeBSD 15.2-RC2
-  * FreeBSD 15.2-RC2
-  * FreeBSD 15.2-RC2 + X.Org + dwm + dmenu + st
-  * FreeBSD 15.2-RC2 + Xfce
-
 ## Current FreeBSD releases
 
 All templates feature ZFS root file system; and support amd64 and
 aarch64 architectures unless otherwise noted.
 
+* [freebsd-15.2](freebsd-15.2/README.md) - templates for FreeBSD 15.2-RELEASE
+  * FreeBSD 15.2-RELEASE
+  * FreeBSD 15.2-RELEASE + X.Org + dwm + dmenu + st
+  * FreeBSD 15.2-RELEASE + Xfce
 * [freebsd-15.1](freebsd-15.1/README.md) - templates for FreeBSD 15.1-RELEASE
   * FreeBSD 15.1-RELEASE
   * FreeBSD 15.1-RELEASE + X.Org + dwm + dmenu + st

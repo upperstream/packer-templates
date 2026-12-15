@@ -56,6 +56,13 @@
   * [Tiny Core Linux](tinycorelinux/README.md): Add templates for [Tiny
     Core Linux v17.1](tinycorelinux/tinycorelinux-17/README.md) (#325).
 * Changed
+  * [FreeBSD 15.2](freebsd/freebsd-15.2/README.md): Upgrade the minimal,
+    dwm and Xfce templates to FreeBSD 15.2-RELEASE (#322), with box
+    version `15.2.20261215` and updated amd64 and aarch64 installation
+    media and checksum manifests.  Update VM names, box filenames and
+    release documentation, and promote 15.2 to the current releases.
+    Retain package pins verified against both architectures' `release_2`
+    catalogues.
   * [Ubuntu 26.04](ubuntu/ubuntu-26.04/README.md): Upgrade all four
     variants to Ubuntu 26.04.1 LTS (#330), with box version
     `2604.1.20260827` and updated amd64 and arm64 server installation

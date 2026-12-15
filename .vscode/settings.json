@@ -177,6 +177,7 @@
     "qcow",
     "qemuargs",
     "raidtype",
+    "ramfb",
     "rcctl",
     "rcpt",
     "rebuildfstab",
