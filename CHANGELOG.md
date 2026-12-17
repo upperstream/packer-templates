@@ -4,8 +4,8 @@
 
 * Added
   * [Alpine 3.25](alpine/alpine-3.25/README.md): Add minimal, Docker,
-    dwm and Xfce templates for Alpine Linux 3.25.0 (#335), with box
-    version `325.0.20261203`, standard and virt media for x86_64, x86
+    dwm and Xfce templates for Alpine Linux 3.25.1 (#335), with box
+    version `325.1.20261215`, standard and virt media for x86_64, x86
     and aarch64, and package pins from the v3.25 repositories.  Retain
     all seven builders, including QEMU and UTM on Apple Silicon Macs.
   * [Debian 13](debian/debian-13/README.md): Add QEMU support for Apple

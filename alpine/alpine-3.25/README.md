@@ -1,13 +1,13 @@
-# Packer templates for Alpine Linux 3.25.0
+# Packer templates for Alpine Linux 3.25.1
 
-Templates to create Vagrant boxes for Alpine Linux 3.25.0.  (x86_64,
+Templates to create Vagrant boxes for Alpine Linux 3.25.1.  (x86_64,
 x86, and aarch64)
 
-The [3.25.0 release][] was published on 3 December 2026.  These
-templates use box version `325.0.20261203` and package pins from the
+The [3.25.1 release][] was published on 15 December 2026.  These
+templates use box version `325.1.20261215` and package pins from the
 Alpine v3.25 repositories.
 
-[3.25.0 release]: https://alpinelinux.org/posts/alpine-3.25.0-released/
+[3.25.1 release]: https://alpinelinux.org/posts/alpine-3.25.1-released/
 
 ## Prerequisites
 
@@ -100,17 +100,17 @@ packer build -only=virtualbox-iso.default \
 ```
 
 You will find a vagrant box file named
-`Alpine-standard-3.25-minimal-v325.0.20261203-x86_64-virtualbox.box` in
+`Alpine-standard-3.25-minimal-v325.1.20261215-x86_64-virtualbox.box` in
 the same directory after the command has succeeded.
 
 Then you can add the box named
-`Alpine-standard-3.25-minimal-v325.0.20261203-x86_64`
+`Alpine-standard-3.25-minimal-v325.1.20261215-x86_64`
 to your box list by the following command:
 
 ```
 vagrant box add \
-  Alpine-standard-3.25-minimal-v325.0.20261203-x86_64-virtualbox.box \
-  --name Alpine-standard-3.25-minimal-v325.0.20261203-x86_64 \
+  Alpine-standard-3.25-minimal-v325.1.20261215-x86_64-virtualbox.box \
+  --name Alpine-standard-3.25-minimal-v325.1.20261215-x86_64 \
   --provider virtualbox
 ```
 
@@ -130,17 +130,17 @@ packer build -only=vmware-iso.default \
 ```
 
 You will find a vagrant box file named
-`Alpine-standard-3.25-minimal-v325.0.20261203-x86_64-vmware.box` in the
+`Alpine-standard-3.25-minimal-v325.1.20261215-x86_64-vmware.box` in the
 same directory after the command has succeeded.
 
 Then you can add the box named
-`Alpine-standard-3.25-minimal-v325.0.20261203-x86_64` to your box list
+`Alpine-standard-3.25-minimal-v325.1.20261215-x86_64` to your box list
 by the following command:
 
 ```
 vagrant box add \
-  Alpine-standard-3.25-minimal-v325.0.20261203-x86_64-vmware.box \
-  --name Alpine-standard-3.25-minimal-v325.0.20261203-x86_64 \
+  Alpine-standard-3.25-minimal-v325.1.20261215-x86_64-vmware.box \
+  --name Alpine-standard-3.25-minimal-v325.1.20261215-x86_64 \
   --provider vmware
 ```
 
@@ -185,17 +185,17 @@ packer build -only=qemu.default \
 ```
 
 You will find a vagrant box file named
-`Alpine-standard-3.25-minimal-v325.0.20261203-x86_64-libvirt.box` in the
+`Alpine-standard-3.25-minimal-v325.1.20261215-x86_64-libvirt.box` in the
 same directory after the command has succeeded.
 
 Then you can add the box named
-`Alpine-standard-3.25-minimal-v325.0.20261203-x86_64`
+`Alpine-standard-3.25-minimal-v325.1.20261215-x86_64`
 to your box list by the following command:
 
 ```
 vagrant box add \
-  Alpine-standard-3.25-minimal-v325.0.20261203-x86_64-libvirt.box \
-  --name Alpine-standard-3.25-minimal-v325.0.20261203-x86_64 \
+  Alpine-standard-3.25-minimal-v325.1.20261215-x86_64-libvirt.box \
+  --name Alpine-standard-3.25-minimal-v325.1.20261215-x86_64 \
   --provider libvirt
 ```
 
@@ -228,20 +228,20 @@ installation commands apply only to standalone QEMU, not UTM or
 other builders.
 
 The resulting box is
-`Alpine-standard-3.25-minimal-v325.0.20261203-aarch64-libvirt.box`.
+`Alpine-standard-3.25-minimal-v325.1.20261215-aarch64-libvirt.box`.
 The VM image is also available in
-`output/Alpine-standard-3.25-minimal-v325.0.20261203-aarch64-qemu`.
+`output/Alpine-standard-3.25-minimal-v325.1.20261215-aarch64-qemu`.
 Add the box to Vagrant with:
 
     vagrant box add \
-      Alpine-standard-3.25-minimal-v325.0.20261203-aarch64-libvirt.box \
-      --name Alpine-standard-3.25-minimal-v325.0.20261203-aarch64 \
+      Alpine-standard-3.25-minimal-v325.1.20261215-aarch64-libvirt.box \
+      --name Alpine-standard-3.25-minimal-v325.1.20261215-aarch64 \
       --provider libvirt
 
 In a separate directory for your Vagrant project, initialise and start
 the guest with the QEMU provider:
 
-    vagrant init Alpine-standard-3.25-minimal-v325.0.20261203-aarch64
+    vagrant init Alpine-standard-3.25-minimal-v325.1.20261215-aarch64
     vagrant up --provider qemu
 
 The `libvirt` provider name in `vagrant box add` identifies the box
@@ -263,17 +263,17 @@ packer build -only=hyperv-iso.default \
 ```
 
 You will find a vagrant box file named
-`Alpine-standard-3.25-minimal-v325.0.20261203-x86_64-hyperv.box`
+`Alpine-standard-3.25-minimal-v325.1.20261215-x86_64-hyperv.box`
 in the same directory after the command has succeeded.
 
 Then you can add the box named
-`Alpine-standard-3.25-minimal-v325.0.20261203-x86_64`
+`Alpine-standard-3.25-minimal-v325.1.20261215-x86_64`
 to your box list by the following command:
 
 ```
 vagrant box add \
-  Alpine-standard-3.25-minimal-v325.0.20261203-x86_64-hyperv.box \
-  --name Alpine-standard-3.25-minimal-v325.0.20261203-x86_64 \
+  Alpine-standard-3.25-minimal-v325.1.20261215-x86_64-hyperv.box \
+  --name Alpine-standard-3.25-minimal-v325.1.20261215-x86_64 \
   --provider hyperv
 ```
 
@@ -291,17 +291,17 @@ packer build -only=parallels-iso.default \
 ```
 
 You will find a vagrant box file named
-`Alpine-standard-3.25-minimal-v325.0.20261203-aarch64-parallels.box` in
+`Alpine-standard-3.25-minimal-v325.1.20261215-aarch64-parallels.box` in
 the same directory after the command has succeeded.
 
 Then you can add the box named
-`Alpine-standard-3.25-minimal-v325.0.20261203-aarch64`
+`Alpine-standard-3.25-minimal-v325.1.20261215-aarch64`
 to your box list by the following command:
 
 ```
 vagrant box add \
-  Alpine-standard-3.25-minimal-v325.0.20261203-aarch64-parallels.box \
-  --name Alpine-standard-3.25-minimal-v325.0.20261203-aarch64 \
+  Alpine-standard-3.25-minimal-v325.1.20261215-aarch64-parallels.box \
+  --name Alpine-standard-3.25-minimal-v325.1.20261215-aarch64 \
   --provider parallels
 ```
 
@@ -316,12 +316,12 @@ From this directory on an Apple Silicon Mac, build the aarch64 box:
       alpine-3.25-minimal.pkr.hcl
 
 The resulting box file is
-`Alpine-standard-3.25-minimal-v325.0.20261203-aarch64-utm.box`.
+`Alpine-standard-3.25-minimal-v325.1.20261215-aarch64-utm.box`.
 Add it to Vagrant with:
 
     vagrant box add \
-      Alpine-standard-3.25-minimal-v325.0.20261203-aarch64-utm.box \
-      --name Alpine-standard-3.25-minimal-v325.0.20261203-aarch64 \
+      Alpine-standard-3.25-minimal-v325.1.20261215-aarch64-utm.box \
+      --name Alpine-standard-3.25-minimal-v325.1.20261215-aarch64 \
       --provider utm
 
 UTM uses the QEMU backend with hardware virtualisation and UEFI boot.
@@ -343,13 +343,21 @@ All four templates pass `packer validate` with each of the six media
 variable files.  The official SHA256 entries were checked for standard
 and virt media on x86_64, x86 and aarch64.  Validation used the cached
 checksums and a placeholder ESXi host; it did not connect to ESXi.
+All available pinned package versions match the v3.25 main and community
+indexes for those architectures; the availability gaps noted above
+remain unchanged.
 
-All four variants were built and packaged with QEMU/KVM using the virt
-x86_64 ISO, headless mode, 1 GiB RAM and a 4 GiB disk.  Each box was
-imported into an isolated Vagrant home and its packaged disk booted in
-QEMU snapshot mode.  Checks confirmed Alpine 3.25.0, Vagrant SSH,
-passwordless `doas`, SSH service status and installed package versions.
-All four disks passed `qemu-img check`.
+All four variants were built and packaged with QEMU/KVM using the
+SHA256-verified Alpine 3.25.1 virt x86_64 ISO, 1 GiB RAM and a 4 GiB
+disk.  Each box was imported into an isolated Vagrant home, then its
+packaged disk was booted directly in QEMU snapshot mode.  Checks passed
+for Alpine 3.25.1, Vagrant SSH access, passwordless `doas`, the SSH
+service, installed packages and qcow2 integrity.  Docker and Compose
+version checks and the Docker service check also passed.
+
+The first dwm build timed out waiting for SSH before provisioning.
+An unchanged isolated retry built successfully and passed the same
+packaged-guest checks.
 
 Other builders, x86 and aarch64 guests, native macOS acceleration,
 interactive desktop sessions and RDP have not been runtime-tested.
@@ -386,12 +394,12 @@ use `doas`.
 
 ## Variants
 
-* `alpine-3.25-minimal.pkr.hcl` - Alpine Linux 3.25.0
-* `alpine-3.25-docker.pkr.hcl` - Alpine Linux 3.25.0 with [Docker] and
+* `alpine-3.25-minimal.pkr.hcl` - Alpine Linux 3.25.1
+* `alpine-3.25-docker.pkr.hcl` - Alpine Linux 3.25.1 with [Docker] and
   [Docker Compose]
-* `alpine-3.25-dwm.pkr.hcl` - Alpine Linux 3.25.0 with [X.org][],
+* `alpine-3.25-dwm.pkr.hcl` - Alpine Linux 3.25.1 with [X.org][],
   [dwm][], [dmenu][], [st][], [SLiM][], and [xrdp][].
-* `alpine-3.25-xfce.pkr.hcl` - Alpine Linux 3.25.0 with [Xfce][] and
+* `alpine-3.25-xfce.pkr.hcl` - Alpine Linux 3.25.1 with [Xfce][] and
   [xrdp][].
 
 [dmenu]: http://tools.suckless.org/dmenu/
@@ -432,7 +440,7 @@ or `-var-file` command line options to `packer`:
 * `boot_wait` - Wait for booting virtual machine.  `1m` denotes one
   minute while `15s` denotes 15 seconds.  Defaults to 30 seconds.
 * `box_version` - Vagrant box version.  Defaults to
-  `325.0.20261203`.
+  `325.1.20261215`.
 * `cpu` - Media architecture selected by the variable file.
 * `docker_version` - Docker package version in the Docker variant.
 * `docker_compose_version` - Docker Compose package version in the

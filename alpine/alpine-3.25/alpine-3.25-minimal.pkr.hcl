@@ -40,7 +40,7 @@ variable "boot_wait" {
 
 variable "box_version" {
   type        = string
-  default     = "325.0.20261203"
+  default     = "325.1.20261215"
   description = "Version number of this Vagrant box."
 }
 
