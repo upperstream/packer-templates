@@ -3,6 +3,11 @@
 ## [Unreleased][]
 
 * Added
+  * [Alpine 3.25](alpine/alpine-3.25/README.md): Add minimal, Docker,
+    dwm and Xfce templates for Alpine Linux 3.25.0 (#335), with box
+    version `325.0.20261203`, standard and virt media for x86_64, x86
+    and aarch64, and package pins from the v3.25 repositories.  Retain
+    all seven builders, including QEMU and UTM on Apple Silicon Macs.
   * [Debian 13](debian/debian-13/README.md): Add QEMU support for Apple
     Silicon Macs to the minimal, Docker, dwm and desktop variants.
     Make CPU, machine, UEFI firmware, CD-ROM and extra-device settings
@@ -38,8 +43,8 @@
     * Add templates for [FreeBSD 14.5-RELEASE](freebsd/freebsd-14.5/README.md),
       with box version `14.5.20260908` and package pins from the
       `release_5` repository (#311), including UTM support. (#311)
-    * Add templates for [FreeBSD 15.2-RC2](freebsd/freebsd-15.2/README.md)
-      with box version `2.20261206`.  Use the `release_2` ports and
+    * Add templates for [FreeBSD 15.2-RELEASE](freebsd/freebsd-15.2/README.md)
+      with box version `15.2.20261215`.  Use the `release_2` ports and
       `kmods_latest_2` kernel module repositories. (#322)
       Add QEMU support for Apple Silicon Macs to all three variants,
       with configurable UEFI firmware and devices, HVF acceleration, USB
@@ -56,13 +61,6 @@
   * [Tiny Core Linux](tinycorelinux/README.md): Add templates for [Tiny
     Core Linux v17.1](tinycorelinux/tinycorelinux-17/README.md) (#325).
 * Changed
-  * [FreeBSD 15.2](freebsd/freebsd-15.2/README.md): Upgrade the minimal,
-    dwm and Xfce templates to FreeBSD 15.2-RELEASE (#322), with box
-    version `15.2.20261215` and updated amd64 and aarch64 installation
-    media and checksum manifests.  Update VM names, box filenames and
-    release documentation, and promote 15.2 to the current releases.
-    Retain package pins verified against both architectures' `release_2`
-    catalogues.
   * [Ubuntu 26.04](ubuntu/ubuntu-26.04/README.md): Upgrade all four
     variants to Ubuntu 26.04.1 LTS (#330), with box version
     `2604.1.20260827` and updated amd64 and arm64 server installation
