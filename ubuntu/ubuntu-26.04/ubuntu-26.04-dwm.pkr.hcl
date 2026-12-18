@@ -821,7 +821,7 @@ build {
       "vmware-iso.esxi"
     ]
     output               = "./${local.vm_name}-v${var.box_version}-${var.cpu}-{{ .Provider }}.box"
-    vagrantfile_template = "../vagrantfiles/Vagrantfile.ubuntu-2604"
+    vagrantfile_template = "../vagrantfiles/Vagrantfile.ubuntu-2604+"
   }
 
   post-processor "vagrant" {
@@ -829,7 +829,7 @@ build {
     compression_level    = 9
     only                 = ["qemu.default"]
     output               = "./${local.vm_name}-v${var.box_version}-${var.cpu}-{{ .Provider }}.box"
-    vagrantfile_template = "../vagrantfiles/Vagrantfile.ubuntu-2604"
+    vagrantfile_template = "../vagrantfiles/Vagrantfile.ubuntu-2604+"
   }
 
   post-processor "utm-vagrant" {
@@ -838,7 +838,7 @@ build {
       "utm-iso.default"
     ]
     output               = "./${local.vm_name}-v${var.box_version}-${var.cpu}-{{ .Provider }}.box"
-    vagrantfile_template = "../vagrantfiles/Vagrantfile.ubuntu-2604"
+    vagrantfile_template = "../vagrantfiles/Vagrantfile.ubuntu-2604+"
     architecture         = "arm64"
   }
 }
