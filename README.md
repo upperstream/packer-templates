@@ -58,6 +58,7 @@
   * ubuntu-22.04 - Ubuntu 22.04.5 templates
   * ubuntu-24.04 - Ubuntu 24.04.5 templates
   * ubuntu-26.04 - Ubuntu 26.04.1 templates
+  * ubuntu-26.10 - Ubuntu 26.10 templates
   * [more](ubuntu/README.md)
 
 ## Contributing with AI Agents

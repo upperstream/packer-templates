@@ -3,6 +3,16 @@
 ## [Unreleased][]
 
 * Added
+  * [Ubuntu 26.10](ubuntu/ubuntu-26.10/README.md): Add minimal, dwm,
+    LXQt and Xfce templates for the non-LTS Stonking Stingray release
+    (#326), with box version `2610.0.20261015`, amd64 and arm64 server
+    media, architecture-specific ISO URLs and checksum manifests.
+    Use package pins from the Stonking archives.  Include QEMU support
+    for Apple Silicon and UTM packaging with dual-interface DHCP.
+    Honour the Hyper-V switch setting in every variant and enable
+    unattended Hyper-V guest-tool installation.  Require an explicit
+    opt-in ESXi TLS certificate verification bypass.  Document
+    builders, variables and standard VM, output and box names.
   * [Alpine 3.25](alpine/alpine-3.25/README.md): Add minimal, Docker,
     dwm and Xfce templates for Alpine Linux 3.25.1 (#335), with box
     version `325.1.20261215`, standard and virt media for x86_64, x86

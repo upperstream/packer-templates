@@ -4,6 +4,11 @@
 
 Templates support amd64 and arm64 unless otherwise noted.
 
+* [ubuntu-26.10](ubuntu-26.10/README.md) - templates for Ubuntu 26.10
+  * Ubuntu Server 26.10
+  * Ubuntu 26.10 + X.org + dwm + suckless tools
+  * Ubuntu 26.10 + LXQt
+  * Ubuntu 26.10 + Xfce
 * [ubuntu-26.04](ubuntu-26.04/README.md) - templates for Ubuntu 26.04.1
   * Ubuntu Server 26.04.1 LTS
   * Ubuntu 26.04.1 LTS + X.org + dwm + suckless tools
@@ -22,7 +27,7 @@ Templates support amd64 and arm64 unless otherwise noted.
 
 ## QEMU guest agent
 
-The Ubuntu 24.04 and 26.04 QEMU and UTM templates install the QEMU
+The Ubuntu 24.04, 26.04 and 26.10 QEMU and UTM templates install the QEMU
 guest agent.  Provisioning starts it only when the host supplies
 `/dev/virtio-ports/org.qemu.guest_agent.0`.  Without that port, startup
 is deferred to udev when a runtime host provides the guest-agent
