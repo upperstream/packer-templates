@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased][]
+## [20261219][]
 
 * Added
   * [Ubuntu 26.10](ubuntu/ubuntu-26.10/README.md): Add minimal, dwm,
@@ -563,8 +563,8 @@
 [Tiny Core Linux]: http://tinycorelinux.net/
 [UTM]: https://mac.getutm.app/ "UTM | Virtual machines for Mac"
 
-[Unreleased]:
-  https://github.com/upperstream/packer-templates/compare/20261027...HEAD
+[20261219]:
+  https://github.com/upperstream/packer-templates/compare/20261027...20261219
 [20261027]:
   https://github.com/upperstream/packer-templates/compare/20260604...20261027
 [20260604]:
